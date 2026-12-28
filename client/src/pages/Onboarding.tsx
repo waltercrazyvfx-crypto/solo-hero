@@ -261,7 +261,7 @@ export default function Onboarding() {
             </View>
             <ScanField label="體脂率 · 可留空（估算即可）">
               <View style={styles.unitInput}>
-                <TextInput value={profile.bodyFat === undefined ? '' : String(profile.bodyFat)} keyboardType="decimal-pad" placeholder="不填也沒關係" placeholderTextColor="#687B92" selectionColor={theme.primary} onChangeText={(text) => update('bodyFat', text ? Number(text) : undefined)} style={styles.numberInput} />
+                <TextInput value={profile.bodyFat === undefined ? '' : String(profile.bodyFat)} keyboardType="decimal-pad" placeholder="不填也沒關係" placeholderTextColor="#687B92" selectionColor={theme.primary} onChangeText={(text) => { const n = Number(text.replace(/[^\d.]/g, '')); update('bodyFat', text && !Number.isNaN(n) ? n : undefined); }} style={styles.numberInput} />
                 <Text style={styles.unit}>%</Text>
               </View>
             </ScanField>
