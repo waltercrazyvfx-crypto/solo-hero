@@ -153,7 +153,37 @@ export function ScrollView({ style, contentContainerStyle, children, refreshCont
   );
 }
 
+// React Native-only props that must never reach the DOM.
 const INPUT_PROPS = new Set(['onChangeText', 'placeholderTextColor', 'keyboardType', 'autoCapitalize', 'selectionColor', 'secureTextEntry', 'autoComplete', 'returnKeyType', 'onSubmitEditing', 'blurOnSubmit']);
+// Native <input> attributes that are safe to forward.
+const NATIVE_INPUT_PROPS = new Set([
+  'placeholder', 'maxLength', 'autoFocus', 'type', 'min', 'max', 'step', 'inputMode', 'disabled', 'readOnly',
+  'required', 'name', 'id', 'title', 'enterKeyHint', 'pattern', 'list', 'spellCheck', 'tabIndex',
+  'onFocus', 'onBlur', 'onKeyDown', 'onKeyUp', 'onClick', 'onInput', 'onPaste', 'className',
+]);
+
+/** dataLoc / ariaLabel style camelCase keys → data-loc / aria-label DOM attribute names. */
+function domAttrName(key: string) {
+  const kebab = (s: string) => s.replace(/^[A-Z]/, (c) => c.toLowerCase()).replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
+  if (/^data[A-Z]/.test(key)) return `data-${kebab(key.slice(4))}`;
+  if (/^aria[A-Z]/.test(key)) return `aria-${kebab(key.slice(4))}`;
+  return key;
+}
+
+/**
+ * Keep only props that are valid DOM attributes for an <input>. Unknown props
+ * (e.g. editor/tooling helpers such as `dataLoc`) are dropped instead of being
+ * spread onto the DOM element, which triggers React unknown-prop warnings.
+ */
+function pickInputProps(rest: Record<string, unknown>) {
+  const extra: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(rest)) {
+    if (v === undefined || INPUT_PROPS.has(k)) continue;
+    if (k.startsWith('data-') || k.startsWith('aria-') || NATIVE_INPUT_PROPS.has(k)) extra[k] = v;
+    else if (/^(data|aria)[A-Z]/.test(k)) extra[domAttrName(k)] = v;
+  }
+  return extra;
+}
 
 export function TextInput({
   style, onChangeText, placeholderTextColor, keyboardType, autoCapitalize, selectionColor, value, ...rest
@@ -173,10 +203,7 @@ export function TextInput({
   step?: number;
 }) {
   const inputMode = keyboardType === 'number-pad' ? 'numeric' : keyboardType === 'decimal-pad' ? 'decimal' : undefined;
-  const extra: Record<string, unknown> = {};
-  for (const [k, v] of Object.entries(rest)) {
-    if (!INPUT_PROPS.has(k)) extra[k] = v;
-  }
+  const extra = pickInputProps(rest as Record<string, unknown>);
   const color = selectionColor;
   return (
     <input
