@@ -179,3 +179,152 @@
     }
   }
 }
+
+/* ===== 獨自成英雄 game shell ===== */
+:root {
+  --sh-bg: #050914;
+  --sh-text: #eff7ff;
+  --sh-muted: #8a9aaf;
+  color-scheme: dark;
+}
+html, body, #root {
+  height: 100%;
+  margin: 0;
+  background: var(--sh-bg);
+}
+body {
+  background: var(--sh-bg) !important;
+  color: var(--sh-text);
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "PingFang HK", "Microsoft JhengHei", "Noto Sans TC", "Helvetica Neue", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow: hidden;
+}
+.sh-app {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  height: 100%;
+  width: 100%;
+  max-width: 620px;
+  margin: 0 auto;
+  overflow: hidden;
+  border-left: 1px solid rgba(39, 56, 79, 0.55);
+  border-right: 1px solid rgba(39, 56, 79, 0.55);
+  box-shadow: 0 0 80px rgba(0, 0, 0, 0.6);
+}
+@media (max-width: 640px) {
+  .sh-app { border-left: none; border-right: none; }
+}
+.sh-web-bg {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transition: background 600ms ease;
+}
+.sh-page-pad { padding-bottom: 112px; }
+.rn-scroll { scrollbar-width: thin; scrollbar-color: #24344a transparent; }
+.rn-scroll::-webkit-scrollbar { width: 4px; }
+.rn-scroll::-webkit-scrollbar-thumb { background: #24344a; border-radius: 4px; }
+input::placeholder { color: var(--ph, #687b92); opacity: 1; }
+img { display: block; }
+
+.sh-progress-fill { transition: width 520ms cubic-bezier(.2,.8,.2,1); border-radius: 10px; }
+
+@keyframes sh-fadein {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: none; }
+}
+.sh-fadein { animation: sh-fadein 520ms cubic-bezier(.2,.8,.2,1) both; }
+
+@keyframes sh-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+.sh-spin { animation: sh-spin 24000ms linear infinite; }
+
+@keyframes sh-pulse { 0%, 100% { opacity: .3; } 50% { opacity: 1; } }
+.sh-pulse { animation: sh-pulse 2800ms ease-in-out infinite; }
+
+@keyframes sh-laser { from { transform: translateY(-24px); } to { transform: translateY(110px); } }
+.sh-laser { animation: sh-laser 900ms cubic-bezier(.6,.05,.3,.95) both; }
+
+@keyframes sh-flash {
+  0% { opacity: .9; }
+  32% { opacity: .3; }
+  53% { opacity: .55; }
+  100% { opacity: .2; }
+}
+.sh-flash { animation: sh-flash 1000ms ease-out both; }
+
+@keyframes sh-reveal { from { transform: scale(1.16); } to { transform: scale(1); } }
+.sh-reveal { animation: sh-reveal 1300ms cubic-bezier(.2,.8,.2,1) both; }
+
+@keyframes sh-fade { from { opacity: 0; } to { opacity: 1; } }
+.sh-fade { animation: sh-fade 320ms ease both; }
+
+@keyframes sh-hold-glow { 0%, 100% { opacity: .1; } 50% { opacity: .28; } }
+.sh-hold-glow { animation: sh-hold-glow 2600ms ease-in-out infinite; }
+
+@keyframes sh-scan-x {
+  from { transform: translateX(-30%); }
+  to { transform: translateX(130%); }
+}
+.sh-scan-x { animation: sh-scan-x 3200ms linear infinite; }
+
+@keyframes sh-dash { to { stroke-dashoffset: -240; } }
+.sh-dash { animation: sh-dash 9s linear infinite; }
+
+.sh-tabbar {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: max(10px, env(safe-area-inset-bottom));
+  max-width: 592px;
+  margin: 0 auto;
+  height: 72px;
+  border-radius: 22px;
+  border: 1px solid;
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  background: rgba(8, 16, 29, 0.94);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+  z-index: 30;
+}
+.sh-tab {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-height: 56px;
+  border-radius: 16px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  text-decoration: none;
+}
+.sh-tab:focus-visible { outline: 1px solid currentColor; }
+.sh-tab-icon {
+  width: 46px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  position: relative;
+  transition: background 200ms, border-color 200ms;
+}
+.sh-tab-label { font-size: 10px; font-weight: 600; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sh-fadein, .sh-spin, .sh-pulse, .sh-laser, .sh-flash, .sh-reveal, .sh-hold-glow, .sh-scan-x, .sh-dash {
+    animation: none !important;
+  }
+  .sh-fadein { opacity: 1; transform: none; }
+}
+
+@media (max-width: 430px) {
+  .sh-intro-area { gap: 14px !important; padding-left: 18px !important; padding-right: 18px !important; }
+}

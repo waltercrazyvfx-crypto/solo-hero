@@ -1,0 +1,1 @@
+{"routes":[{"path":"/","title":"主基地"},{"path":"/training","title":"今日訓練契約"},{"path":"/boss","title":"每月 BOSS"},{"path":"/team","title":"契約隊伍"},{"path":"/profile","title":"英雄終端"},{"path":"/ceremony","title":"英雄契約儀式"},{"path":"/tutorial/:id","title":"動作圖鑑"}]}
