@@ -1434,7 +1434,7 @@
             reader.readAsDataURL(file);
         }
         // 依每位英雄獨特外型特徵生成專屬發光剪影 SVG
-        function getHeroSilhouetteSVG(hero) {
+        function images/${id}.png {
             const c = hero.theme.primary;
             const id = hero.id;
 
@@ -1562,7 +1562,7 @@
                         <span class="text-[10px] px-2.5 py-1 rounded-full bg-white/10 text-slate-200">${hero.gender === 'female' ? '女性向' : '男性向'}</span>
                     </div>
                     <div class="w-40 h-48 sm:w-44 sm:h-52 rounded-2xl flex items-center justify-center shrink-0 p-3 relative transition-transform duration-500 ${isSelected ? 'scale-105' : ''}" style="background: radial-gradient(circle at 50% 45%, ${hero.theme.glow}, rgba(0,0,0,0.75)); border: 1.5px solid ${hero.theme.primary}; box-shadow: 0 0 28px ${hero.theme.glow};">
-                        ${getHeroSilhouetteSVG(hero)}
+                        ${images/${id}.png}
                     </div>
                     <div class="w-full min-w-0">
                         <h4 class="font-bold text-xl text-white tracking-wide">${hero.name}</h4>
@@ -1684,7 +1684,7 @@
             const hero = HERO_TEMPLATES.find(h => h.id === selectedHeroId) || HERO_TEMPLATES[0];
             const silWrap = document.getElementById('contract-hero-silhouette');
             if (silWrap) {
-                silWrap.innerHTML = getHeroSilhouetteSVG(hero);
+                silWrap.innerHTML = images/${id}.png;
             }
             document.getElementById('contract-hero-name').innerText = hero.name;
             document.getElementById('contract-quote-zh').innerText = hero.quoteZh;
@@ -2118,7 +2118,7 @@
         function updateStatusUI() {
             const hero = getHeroObj();
             const silEl = document.getElementById('status-hero-silhouette');
-            if (silEl) silEl.innerHTML = getHeroSilhouetteSVG(hero);
+            if (silEl) silEl.innerHTML = images/${id}.png;
             const hM = (playerData.height || 170) / 100;
             const bmi = ((playerData.weight || 65) / (hM * hM)).toFixed(1);
             const ranks = ['E', 'D', 'C', 'B', 'A', 'S', 'SS'];
