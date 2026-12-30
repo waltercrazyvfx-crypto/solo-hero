@@ -168,16 +168,31 @@ function vitePluginPublicPlatformConfig(): Plugin {
   };
 }
 
-const plugins = [vitePluginPublicPlatformConfig(), react(), tailwindcss(), jsxLocPlugin(), vitePluginManusDebugCollector()];
+// Rename the preview editor's injected camelCase `dataLoc` prop to `data-loc`
+// so React does not warn about it on DOM elements. The shim re-exports the real runtime.
+const JSX_RUNTIME_SHIM = path.resolve(import.meta.dirname, "client", "src", "game", "jsx-runtime.ts");
+const vitePluginJsxLocShim = (): Plugin => ({
+  name: "vite-plugin-jsx-loc-shim",
+  enforce: "pre",
+  resolveId(id, importer) {
+    // The shim itself must keep importing the real runtime, or it would import itself.
+    if (importer === JSX_RUNTIME_SHIM) return null;
+    if (id === "react/jsx-dev-runtime" || id === "react/jsx-runtime") return JSX_RUNTIME_SHIM;
+    return null;
+  },
+});
+
+const plugins = [vitePluginJsxLocShim(), vitePluginPublicPlatformConfig(), react(), tailwindcss(), jsxLocPlugin(), vitePluginManusDebugCollector()];
 
 export default defineConfig({
   plugins,
   resolve: {
-    alias: {
-      "@": path.resolve(import.meta.dirname, "client", "src"),
-      "@shared": path.resolve(import.meta.dirname, "shared"),
-      "@assets": path.resolve(import.meta.dirname, "attached_assets"),
-    },
+    alias: [
+      // Preview editor injects a camelCase `dataLoc` prop; rename it to `data-loc`.
+      { find: "@shared", replacement: path.resolve(import.meta.dirname, "shared") },
+      { find: "@assets", replacement: path.resolve(import.meta.dirname, "attached_assets") },
+      { find: "@", replacement: path.resolve(import.meta.dirname, "client", "src") },
+    ],
   },
   envDir: path.resolve(import.meta.dirname),
   root: path.resolve(import.meta.dirname, "client"),
@@ -205,3 +220,4 @@ export default defineConfig({
     },
   },
 });
+// touch 1798623942

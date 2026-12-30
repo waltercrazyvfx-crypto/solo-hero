@@ -40,3 +40,19 @@ describe('web primitives keep DOM props clean', () => {
     expect(html).not.toContain('dataLoc');
   });
 });
+
+describe('jsx runtime shim', () => {
+  it('renames injected dataLoc to data-loc on host elements', async () => {
+    const shim = await import('../client/src/game/jsx-runtime');
+    const { renderToStaticMarkup } = await import('react-dom/server');
+    const html = renderToStaticMarkup(shim.jsxDEV('div', { dataLoc: 'x:1', className: 'a' }, undefined, false) as never);
+    expect(html).toContain('data-loc="x:1"');
+    expect(html).not.toContain('dataLoc');
+    expect(html).not.toContain('dataloc');
+  });
+  it('keeps dataLoc on components untouched for component-level handling', async () => {
+    const shim = await import('../client/src/game/jsx-runtime');
+    const el = shim.jsxDEV(View, { dataLoc: 'x:2' } as never, undefined, false) as never;
+    expect((el as { props: Record<string, unknown> }).props.dataLoc).toBe('x:2');
+  });
+});
