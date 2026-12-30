@@ -129,8 +129,8 @@ function HeroSelect({ profile, onContinue, onBack }: { profile: PlayerProfile; o
               );
             })}
           </div>
-          <CutPanel line={`${hero.theme.primary}99`} glow style={{ flexShrink: 0 }}>
-            <div key={hero.id} className="sh-fadein" style={{ padding: '10px 12px 11px', display: 'flex', flexDirection: 'column', gap: 4 }}>
+          <div className="sh-fadein" key={hero.id} style={{ flexShrink: 0, position: 'relative', padding: 1, clipPath: 'polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px)', background: `${hero.theme.primary}99` }}>
+            <div style={{ padding: '10px 12px 11px', display: 'flex', flexDirection: 'column', gap: 4, background: `linear-gradient(180deg, ${hero.theme.soft} 0%, rgba(6,6,10,0.96) 60%)`, clipPath: 'polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px)', boxShadow: `inset 0 0 30px ${hero.theme.primary}22` }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
                 <span style={{ fontFamily: mono, fontSize: 9, letterSpacing: 1.6, color: hero.theme.primary }}>{hero.code} · {hero.styleLabel}</span>
                 <span style={{ marginLeft: 'auto', fontFamily: mono, fontSize: 10, fontWeight: 700, color: hero.theme.primary }}>{matchScore(profile, selected)}% MATCH</span>
@@ -139,7 +139,7 @@ function HeroSelect({ profile, onContinue, onBack }: { profile: PlayerProfile; o
               <div className="sh-hero-detail-quote" style={{ color: '#b9b9c6', fontSize: 12, lineHeight: '19px', overflow: 'hidden', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical' }}>「{hero.quoteZh}」</div>
               <div className="sh-hide-short" style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 2 }}>{hero.traits.slice(0, 3).map((trait) => <Tag key={trait} label={trait} active />)}</div>
             </div>
-          </CutPanel>
+          </div>
         </div>
         <div className="sh-dock" style={{ ['--dock-accent' as string]: hero.theme.primary, marginBottom: 'max(10px, env(safe-area-inset-bottom))' }}>
           <PrimaryButton title="確認目標 · 啟動英雄契約" sub="HERO CONTRACT / READY" onPress={() => onContinue(selected)} />

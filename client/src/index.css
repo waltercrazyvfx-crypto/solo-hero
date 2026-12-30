@@ -370,7 +370,7 @@ img { display: block; }
 
 /* cut-corner frame with 1px diagonal border (outer = line colour, inner = fill) */
 .sh-cut { position: relative; }
-.sh-cut-inner { overflow: hidden; display: flex; flex-direction: column; min-height: 100%; }
+.sh-cut-inner { overflow: hidden; display: flex; flex-direction: column; height: 100%; }
 .sh-cut-sm { --sh-cut: 9px; }
 .sh-cut-lg { --sh-cut: 20px; }
 .sh-brackets { position: absolute; inset: -1px; pointer-events: none; }
