@@ -1,6 +1,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { claimBossAttack, awardCheckin, createGameState, dayKey, failMission, generateMission, getLevel, getMonthlyBoss, hasPendingMissedDay, previousDay, simulateFailure, upgradeAttribute } from '@shared/game/engine';
 import type { GameState, HeroId, PlayerProfile } from '@shared/game/types';
+import { DEFAULT_HERO_ID, isHeroId } from '@shared/game/heroes';
 
 const STORAGE_KEY = 'solohero-player-v1';
 
@@ -12,6 +13,9 @@ interface PlayerContextValue {
   boss: ReturnType<typeof getMonthlyBoss>;
   pendingMissed: boolean;
   toggleAction: (id: string) => void;
+  addSet: (id: string) => void;
+  undoSet: (id: string) => void;
+  completeWholeAction: (id: string) => void;
   checkIn: () => void;
   failToday: () => void;
   settleMissed: () => void;
@@ -42,7 +46,7 @@ export function PlayerProvider({ children, initialState }: { children: React.Rea
 
   const syncDay = useCallback(() => {
     const today = dayKey();
-    setState((prev) => (prev.taskDay === today ? prev : { ...prev, taskDay: today, completedIds: [] }));
+    setState((prev) => (prev.taskDay === today ? prev : { ...prev, taskDay: today, completedIds: [], setsDone: {} }));
   }, []);
 
   useEffect(() => {
@@ -54,7 +58,9 @@ export function PlayerProvider({ children, initialState }: { children: React.Rea
         const parsed = JSON.parse(raw) as Partial<GameState>;
         const base = createGameState();
         const merged = { ...base, ...parsed, attributes: { ...base.attributes, ...parsed.attributes }, hydrated: true };
-        if (merged.taskDay !== dayKey()) { merged.taskDay = dayKey(); merged.completedIds = []; }
+        if (merged.taskDay !== dayKey()) { merged.taskDay = dayKey(); merged.completedIds = []; merged.setsDone = {}; }
+        if (!merged.setsDone || typeof merged.setsDone !== 'object') merged.setsDone = {};
+        if (!isHeroId(merged.heroId)) merged.heroId = DEFAULT_HERO_ID;
         if (active) setState(merged);
       } catch {
         // Corrupted save: start a fresh guest rather than blocking play.
@@ -76,13 +82,28 @@ export function PlayerProvider({ children, initialState }: { children: React.Rea
   const boss = getMonthlyBoss(state.taskDay);
   const pendingMissed = hasPendingMissedDay(state, state.taskDay);
 
+  const setTarget = useCallback((id: string) => mission?.actions.find((a) => a.id === id)?.sets ?? 1, [mission]);
+
   const value: PlayerContextValue = {
     state, loading, mission, level, boss, pendingMissed, syncDay,
+    addSet: (id) => {
+      const target = setTarget(id);
+      setState((prev) => {
+        const done = Math.min(target, (prev.setsDone[id] ?? 0) + 1);
+        const completedIds = done >= target && !prev.completedIds.includes(id) ? [...prev.completedIds, id] : prev.completedIds;
+        return { ...prev, completedIds, setsDone: { ...prev.setsDone, [id]: done } };
+      });
+    },
+    undoSet: (id) => setState((prev) => ({ ...prev, setsDone: { ...prev.setsDone, [id]: Math.max(0, (prev.setsDone[id] ?? 0) - 1) }, completedIds: prev.completedIds.filter((x) => x !== id) })),
+    completeWholeAction: (id) => {
+      const target = setTarget(id);
+      setState((prev) => ({ ...prev, setsDone: { ...prev.setsDone, [id]: target }, completedIds: prev.completedIds.includes(id) ? prev.completedIds : [...prev.completedIds, id] }));
+    },
     toggleAction: (id) => setState((prev) => ({ ...prev, completedIds: prev.completedIds.includes(id) ? prev.completedIds.filter((item) => item !== id) : [...prev.completedIds, id] })),
     checkIn: () => setState((prev) => awardCheckin(prev, prev.taskDay)),
     failToday: () => setState(simulateFailure),
     settleMissed: () => setState((prev) => (hasPendingMissedDay(prev, prev.taskDay) ? failMission(prev, previousDay(prev.taskDay), '昨日契約中斷') : prev)),
-    prepareContract: (profile, heroId, name) => setState((prev) => ({ ...prev, profile, heroId, playerName: name.trim().slice(0, 20) || '無名英雄', onboarded: false, completedIds: [], taskDay: dayKey() })),
+    prepareContract: (profile, heroId, name) => setState((prev) => ({ ...prev, profile, heroId, playerName: name.trim().slice(0, 20) || '無名英雄', onboarded: false, completedIds: [], setsDone: {}, taskDay: dayKey() })),
     completeOnboarding: () => setState((prev) => ({ ...prev, onboarded: true, createdAt: new Date().toISOString() })),
     setTeam: (team) => setState((prev) => ({ ...prev, guildId: team.guildId, guildCode: team.guildCode, guildName: team.guildName, guildMembers: team.members })),
     updateName: (name) => setState((prev) => ({ ...prev, playerName: name.trim().slice(0, 20) || '無名英雄' })),

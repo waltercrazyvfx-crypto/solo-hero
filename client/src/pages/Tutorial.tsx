@@ -1,101 +1,113 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useLocation, useParams } from 'wouter';
-import { ChevronLeft, ShieldAlert } from 'lucide-react';
-import { PageShell, Panel, ScreenTitle, SectionLabel, Tag } from '@/game/ui';
-import { Image, Pressable, ScrollView, Text, View, type StyleInput } from '@/game/primitives';
-import { SAFETY_RULES, TUTORIAL_MAP } from '@shared/game/exercises';
+import { SkipBack, SkipForward } from 'lucide-react';
+import { CutPanel, HudBack, MAGENTA, PageFrame, PrimaryButton, SegControl, SectionLabel, Tag, tapFeedback, useTheme } from '@/game/ui';
+import { Image, Pressable, Text, View } from '@/game/primitives';
+import { SAFETY_RULES, TUTORIALS, TUTORIAL_MAP } from '@shared/game/exercises';
 import { COLORS } from '@shared/game/heroes';
 
-const mono = 'ui-monospace, SFMono-Regular, Menlo, monospace';
+const mono = '"SF Mono", ui-monospace, Menlo, monospace';
+type Tab = 'steps' | 'mistakes' | 'cautions' | 'easier' | 'rules';
 
 export default function Tutorial() {
   const params = useParams<{ id: string }>();
   const [, navigate] = useLocation();
+  const [tab, setTab] = useState<Tab>('steps');
+  const theme = useTheme();
   const tutorial = TUTORIAL_MAP[params.id ?? ''];
-  const back = () => (typeof window !== 'undefined' && window.history.length > 1 ? window.history.back() : navigate('/profile'));
+  const back = () => (typeof window !== 'undefined' && window.history.length > 1 ? window.history.back() : navigate('/training'));
   if (!tutorial) {
     return (
-      <PageShell>
-        <View style={{ padding: 24, gap: 16 }}>
-          <Text style={{ color: COLORS.text }}>找不到這個動作。</Text>
-          <Pressable onPress={() => navigate('/training')}><Text style={{ color: '#72E6FF' }}>‹ 返回訓練</Text></Pressable>
-        </View>
-      </PageShell>
+      <PageFrame code="CODEX-404" title="找不到動作" noTabBar back={<HudBack onClick={back} label="返回" />} dock={<PrimaryButton title="返回訓練" onPress={() => navigate('/training')} />}>
+        <Text style={{ color: COLORS.text }}>找不到這個動作。</Text>
+      </PageFrame>
     );
   }
+  const index = TUTORIALS.findIndex((t) => t.id === tutorial.id);
+  const prev = TUTORIALS[index - 1];
+  const next = TUTORIALS[index + 1];
+  const go = (id?: string) => { if (!id) return; tapFeedback(); setTab('steps'); navigate(`/tutorial/${id}`); };
+
+  let content: React.ReactNode;
+  if (tab === 'steps') {
+    content = tutorial.steps.map((step, i) => (
+      <View key={step} style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-start' }}>
+        <span className="sh-sec-chip" style={{ ['--sec' as string]: theme.primary, background: theme.primary, minWidth: 28, height: 20 }}>{String(i + 1).padStart(2, '0')}</span>
+        <Text style={{ color: COLORS.text, fontSize: 13, lineHeight: '21px', flex: 1 }}>{step}</Text>
+      </View>
+    ));
+  } else if (tab === 'mistakes') {
+    content = tutorial.mistakes.map((item, i) => (
+      <Text key={item} style={{ color: '#d8d8e0', fontSize: 13, lineHeight: '21px' }}>
+        <span style={{ color: MAGENTA, fontFamily: mono, marginRight: 8 }}>✕{String(i + 1).padStart(2, '0')}</span>{item}
+      </Text>
+    ));
+  } else if (tab === 'cautions') {
+    content = (
+      <>
+        {tutorial.cautions.map((item) => <Text key={item} style={{ color: '#ffb4bb', fontSize: 13, lineHeight: '21px' }}>▲ {item}</Text>)}
+        <View style={{ flexDirection: 'row', gap: 6, flexWrap: 'wrap', marginTop: 4 }}>
+          <Tag label="無痛幅度" /><Tag label="呼吸自然" /><Tag label="循序漸進" />
+        </View>
+      </>
+    );
+  } else if (tab === 'easier') {
+    content = (
+      <>
+        <Text style={{ color: COLORS.text, fontSize: 13, lineHeight: '21px' }}>{tutorial.modification}</Text>
+        <Text style={{ color: '#9a9aa8', fontSize: 12, lineHeight: '20px' }}>先練會正確動作，再增加次數或難度。若仍感到疼痛，不要用「意志」代替安全。</Text>
+      </>
+    );
+  } else {
+    content = SAFETY_RULES.map((rule, i) => <Text key={rule} style={{ color: '#b8b8c4', fontSize: 11, lineHeight: '18px' }}><span style={{ color: theme.primary, fontFamily: mono, marginRight: 6 }}>{i + 1}.</span>{rule}</Text>);
+  }
+
   return (
-    <PageShell>
-      <ScrollView contentContainerStyle={styles.content} className="rn-scroll">
-        <View style={styles.top}>
-          <Pressable accessibilityRole="button" accessibilityLabel="返回訓練" onPress={back} style={{ padding: 8 }}>
-            <ChevronLeft size={28} color={COLORS.text} />
+    <PageFrame
+      code={`CODEX-${String(index + 1).padStart(2, '0')}`}
+      page={`${index + 1}/${TUTORIALS.length}`}
+      title={tutorial.name}
+      sub={`${tutorial.code} · ${tutorial.level}`}
+      vertical="圖鑑"
+      accent={theme.primary}
+      noTabBar
+      back={<HudBack onClick={back} label="返回" />}
+      right={<span style={{ color: theme.primary }}>{tutorial.target}</span>}
+      dock={(
+        <View style={{ flexDirection: 'row', gap: 8 }}>
+          <Pressable accessibilityRole="button" accessibilityLabel="上一個動作" disabled={!prev} onPress={() => go(prev?.id)} style={navBtn(!prev)}>
+            <SkipBack size={16} color="#b8b8c4" />
           </Pressable>
-          <Text style={styles.code}>{tutorial.code}</Text>
-          <View style={{ width: 44 }} />
+          <PrimaryButton title="返回訓練" sub="BACK TO TRAINING" onPress={() => navigate('/training')} style={{ flex: 1 }} />
+          <Pressable accessibilityRole="button" accessibilityLabel="下一個動作" disabled={!next} onPress={() => go(next?.id)} style={navBtn(!next)}>
+            <SkipForward size={16} color="#b8b8c4" />
+          </Pressable>
         </View>
-
-        <ScreenTitle kicker="MOVEMENT CODEX / 動作圖鑑" title={tutorial.name} subtitle={`${tutorial.target} · ${tutorial.level}`} />
-
-        <View style={styles.imageWrap}>
-          <Image source={tutorial.image} style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' }} contentFit="cover" accessibilityLabel={`${tutorial.name}原創教學插畫`} />
+      )}
+    >
+      <CutPanel line={`${theme.primary}55`} style={{ flexShrink: 0, height: '34%', minHeight: 140 }}>
+        <View style={{ position: 'relative', flex: 1, minHeight: 0 }}>
+          <Image source={tutorial.image} style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' }} contentFit="cover" accessibilityLabel={`${tutorial.name}教學插畫`} />
+          <span className="sh-corner-label" style={{ left: 10, top: 8, color: theme.primary }}>DEMO // {tutorial.code}</span>
         </View>
-        <Text style={styles.caption}>動作圖鑑示意 · 姿勢會因個人身型而異；先以無痛、可控的版本開始。</Text>
-
-        <SectionLabel title="分解動作" />
-        <View style={{ gap: 12 }}>
-          {tutorial.steps.map((step, index) => (
-            <View key={step} style={styles.step}>
-              <View style={styles.stepNumber}><Text style={styles.stepNumberText}>{String(index + 1).padStart(2, '0')}</Text></View>
-              <Text style={styles.stepText}>{step}</Text>
-            </View>
-          ))}
+      </CutPanel>
+      <SegControl value={tab} options={[
+        { value: 'steps', label: '分解' }, { value: 'mistakes', label: '錯誤' }, { value: 'cautions', label: '安全' }, { value: 'easier', label: '易化' }, { value: 'rules', label: '協議' },
+      ]} onChange={setTab} accent={theme.primary} />
+      <CutPanel style={{ flex: 1, minHeight: 0 }} line={tab === 'cautions' ? `${MAGENTA}88` : 'rgba(64,64,78,0.9)'}>
+        <View style={{ padding: '10px 14px', gap: 8, flex: 1, minHeight: 0, overflow: 'auto' }}>
+          <SectionLabel index={tab === 'steps' ? '▶' : tab === 'mistakes' ? '✕' : tab === 'cautions' ? '▲' : tab === 'easier' ? '↓' : '!'}
+            title={{ steps: '分解動作', mistakes: '常見錯誤', cautions: '注意事項', easier: '更容易的版本', rules: '訓練安全協議' }[tab]}
+            code={tab === 'steps' ? 'STEP BY STEP' : tab === 'cautions' ? 'SAFETY FIRST' : undefined}
+            accent={tab === 'cautions' ? MAGENTA : theme.primary} />
+          {content}
         </View>
-
-        <Panel style={{ marginTop: 24 }}>
-          <SectionLabel title="常見錯誤 · 避免借力" />
-          {tutorial.mistakes.map((item) => <Text key={item} style={styles.bullet}>— {item}</Text>)}
-        </Panel>
-
-        <Panel style={{ marginTop: 16, borderColor: '#FF6A7540', backgroundColor: '#2A1420' }}>
-          <SectionLabel title="注意事項 · 安全優先" right={<ShieldAlert size={20} color={COLORS.danger} />} />
-          {tutorial.cautions.map((item) => <Text key={item} style={styles.caution}>• {item}</Text>)}
-          <View style={styles.tags}>
-            <Tag label="無痛幅度" />
-            <Tag label="呼吸自然" />
-            <Tag label="循序漸進" />
-          </View>
-        </Panel>
-
-        <Panel style={{ marginTop: 16 }} glow>
-          <SectionLabel title="更容易的版本" />
-          <Text style={styles.body}>{tutorial.modification}</Text>
-          <Text style={styles.body}>先練會正確動作，再增加次數或難度。若仍感到疼痛，不要用「意志」代替安全。</Text>
-        </Panel>
-
-        <View style={styles.rules}>
-          <SectionLabel title="訓練安全協議" />
-          {SAFETY_RULES.map((rule, index) => <Text key={rule} style={styles.rule}>{index + 1}. {rule}</Text>)}
-        </View>
-        <Text style={styles.caption}>本圖鑑為一般動作示範，不是個人醫療、康復或營養建議。未確定自己適合哪個版本時，請諮詢醫生或合資格教練。</Text>
-      </ScrollView>
-    </PageShell>
+      </CutPanel>
+      <Text style={{ color: '#6b6b78', fontSize: 9, lineHeight: '14px', flexShrink: 0 }}>一般動作示範，不是個人醫療建議。不確定版本時，請諮詢醫生或合資格教練。</Text>
+    </PageFrame>
   );
 }
 
-const styles = {
-  content: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 40 },
-  top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 },
-  code: { color: COLORS.muted, fontFamily: mono, fontSize: 9, letterSpacing: 2 },
-  imageWrap: { width: '100%', aspectRatio: '16 / 9', borderRadius: 20, overflow: 'hidden', borderWidth: 1, borderStyle: 'solid', borderColor: COLORS.line, backgroundColor: '#0B1727', position: 'relative' },
-  caption: { color: COLORS.muted, fontSize: 10, lineHeight: '18px', marginTop: 12, marginBottom: 18 },
-  step: { flexDirection: 'row', gap: 14, alignItems: 'flex-start' },
-  stepNumber: { width: 35, height: 31, borderRadius: 9, backgroundColor: '#72E6FF0B', borderWidth: 1, borderStyle: 'solid', borderColor: '#72E6FF35', alignItems: 'center', justifyContent: 'center', marginTop: 1 },
-  stepNumberText: { fontFamily: mono, color: '#72E6FF', fontSize: 10 },
-  stepText: { color: COLORS.text, fontSize: 13, lineHeight: '22px', flex: 1 },
-  bullet: { color: COLORS.muted, fontSize: 12, lineHeight: '21px', marginBottom: 6 },
-  caution: { color: '#FFB4BB', fontSize: 12, lineHeight: '21px', marginBottom: 7 },
-  body: { color: COLORS.muted, fontSize: 12, lineHeight: '21px', marginBottom: 8 },
-  tags: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 12 },
-  rules: { marginTop: 26 },
-  rule: { color: COLORS.muted, fontSize: 10, lineHeight: '19px', marginBottom: 5 },
-} as Record<string, StyleInput>;
+function navBtn(disabled: boolean) {
+  return { width: 46, minHeight: 50, alignItems: 'center', justifyContent: 'center', border: `1px solid ${disabled ? '#26262f' : '#3a3a46'}`, opacity: disabled ? 0.4 : 1, background: 'rgba(255,255,255,0.02)' } as const;
+}

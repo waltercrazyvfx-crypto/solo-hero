@@ -14,10 +14,10 @@ import type { GameState, PlayerProfile } from '../shared/game/types';
 
 const profile: PlayerProfile = { age: 30, heightCm: 172, weightKg: 70, gender: 'undisclosed', experience: 'beginner', daysPerWeek: 3, minutes: 25, equipment: 'dumbbell', injuries: [], focus: 'lean', safetyAccepted: true };
 const onboarded: Partial<GameState> = {
-  onboarded: true, profile, playerName: '測試英雄', heroId: 'kaen', totalExp: 260, sp: 6, streak: 3, bestStreak: 5,
+  onboarded: true, profile, playerName: '測試英雄', heroId: 'saitama', totalExp: 260, sp: 6, streak: 3, bestStreak: 5,
   discipline: 96, attributes: { power: 2, agility: 1, vitality: 2 }, guestId: 'render-test-guest-0001',
 };
-const prepared: Partial<GameState> = { onboarded: false, profile, playerName: '測試英雄', heroId: 'valkyrie' };
+const prepared: Partial<GameState> = { onboarded: false, profile, playerName: '測試英雄', heroId: 'wonder-woman' };
 
 function render(node: ReactElement, initial?: Partial<GameState>, ssrPath = '/') {
   return renderToString(
@@ -35,35 +35,37 @@ describe('game screens render on the web', () => {
 
   it('renders the home base with the hero stage and today quest', () => {
     const html = render(createElement(Home), onboarded);
-    expect(html).toContain('焰拳覺醒者');
-    expect(html).toContain('kaen-v1_d524bc9c.webp');
+    expect(html).toContain('一拳超人型');
+    expect(html).toContain('saitama_4ca7b862.webp');
     expect(html).toContain('成為自己的英雄');
   });
 
   it('renders the training contract checklist and safety notes', () => {
     const html = render(createElement(Training), onboarded);
-    expect(html).toContain('今日訓練契約');
+    expect(html).toContain('訓練契約');
     expect(html).toContain('紀律 HP');
-    expect(html).toContain('組間休息');
+    expect(html).toContain('REST · 組間');
+    expect(html).toContain('完成此回合');
+    expect(html).toContain('MISSION');
   });
 
   it('renders the monthly boss with SP upgrades', () => {
     const html = render(createElement(Boss), onboarded);
-    expect(html).toContain('HERO SP · 英雄進化');
+    expect(html).toContain('英雄進化');
     expect(html).toContain('BOSS HP');
   });
 
   it('renders the ceremony hold-to-seal ring and hero oath', () => {
     const html = render(createElement(Ceremony), prepared);
-    expect(html).toContain('真理女武神');
+    expect(html).toContain('神力女超人型');
     expect(html).toContain('長按光環 1.5 秒');
   });
 
   it('renders the player terminal and tutorial codex', () => {
     const terminal = render(createElement(Profile), onboarded);
     expect(terminal).toContain('PLAYER TERMINAL');
-    expect(terminal).toContain('動作圖鑑');
-    expect(terminal).toContain('kaen-v1_d524bc9c.webp');
+    expect(terminal).toContain('英雄終端');
+    expect(terminal).toContain('saitama_4ca7b862.webp');
     const codex = renderToString(
       createElement(Router, {
         ssrPath: '/tutorial/pushup',
@@ -73,6 +75,6 @@ describe('game screens render on the web', () => {
       }),
     );
     expect(codex).toContain('斜面／地面俯臥撐');
-    expect(codex).toContain('動作圖鑑');
+    expect(codex).toContain('分解動作');
   });
 });

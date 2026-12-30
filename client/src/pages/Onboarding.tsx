@@ -1,11 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { useLocation } from 'wouter';
 import { Check } from 'lucide-react';
-import { FadeIn, GhostButton, Panel, PrimaryButton, ProgressBar, ScanOverlay, SectionLabel, Spinning, Tag, tapFeedback, useTheme } from '@/game/ui';
+import { CutPanel, FadeIn, GhostButton, HudBack, HudBar, PageShell, Panel, PrimaryButton, ProgressBar, ScanOverlay, SegControl, Spinning, Tag, TitleBand, tapFeedback, useTheme } from '@/game/ui';
 import { Image, LinearGradient, Pressable, ScrollView, Text, TextInput, View, type StyleInput } from '@/game/primitives';
 import { Circle, Svg } from '@/game/svg';
 import { SAFETY_RULES } from '@shared/game/exercises';
-import { COLORS, HEROES, SIGIL_URL, getHero, getHeroImage } from '@shared/game/heroes';
+import { COLORS, DEFAULT_HERO_ID, HEROES, SIGIL_URL, getHero, getHeroImage } from '@shared/game/heroes';
 import { matchScore } from '@shared/game/engine';
 import { usePlayer } from '@/game/player-provider';
 import type { Equipment, Experience, Focus, Gender, HeroId, Injury, PlayerProfile } from '@shared/game/types';
@@ -32,9 +32,10 @@ function Choices<T extends string | number>({ options, value, onChange }: { opti
           accessibilityState={{ selected: value === option.value }}
           key={String(option.value)}
           onPress={() => { tapFeedback(); onChange(option.value); }}
-          style={({ pressed }: { pressed: boolean }) => [styles.choice, { borderColor: value === option.value ? theme.primary : COLORS.line, backgroundColor: value === option.value ? `${theme.primary}18` : 'transparent', opacity: pressed ? 0.7 : 1 }]}
+          className={value === option.value ? 'sh-opt on' : 'sh-opt'}
+          style={({ pressed }: { pressed: boolean }) => [styles.choice, { ['--opt' as string]: theme.primary, borderColor: value === option.value ? theme.primary : 'rgba(72,72,86,0.9)', backgroundColor: value === option.value ? theme.primary : 'rgba(10,10,15,0.7)', opacity: pressed ? 0.7 : 1 }]}
         >
-          <Text style={[styles.choiceText, { color: value === option.value ? theme.primary : COLORS.muted }]}>{option.label}</Text>
+          <Text style={[styles.choiceText, { color: value === option.value ? '#06060a' : COLORS.muted }]}>{option.label}</Text>
         </Pressable>
       ))}
     </View>
@@ -98,65 +99,54 @@ function TransferAnimation({ onDone }: { onDone: () => void }) {
 }
 
 function HeroSelect({ profile, onContinue, onBack }: { profile: PlayerProfile; onContinue: (id: HeroId) => void; onBack: () => void }) {
-  const theme = useTheme();
-  const [selected, setSelected] = useState<HeroId>('guardian');
+  const [selected, setSelected] = useState<HeroId>(DEFAULT_HERO_ID);
   const hero = getHero(selected);
   return (
-    <ScrollView contentContainerStyle={styles.content} className="rn-scroll">
-      <View style={styles.stepBar}>
-        <Pressable onPress={onBack} style={{ paddingVertical: 8, paddingRight: 12 }}><Text style={styles.backText}>‹ 返回數據</Text></Pressable>
-        <Text style={styles.stepCode}>03 / 04 · CHOOSE YOUR VESSEL</Text>
-      </View>
-      <FadeIn>
-        <Text style={styles.kicker}>CHOOSE THE BODY YOU WANT TO BUILD</Text>
-        <Text style={styles.heading}>你想成為<Text style={{ color: theme.primary }}>怎樣的英雄？</Text></Text>
-        <Text style={styles.sub}>身形參考，不是身份的限制。任何性別都可以選擇任意化身；我們會按你的身體條件調整任務。</Text>
-      </FadeIn>
-      <View style={styles.cards}>
-        {HEROES.map((item, index) => (
-          <FadeIn key={item.id} delay={index * 70}>
-            <Pressable
-              onPress={() => { tapFeedback(); setSelected(item.id); }}
-              accessibilityRole="button"
-              accessibilityState={{ selected: selected === item.id }}
-              style={({ pressed }: { pressed: boolean }) => [styles.heroCard, { borderColor: selected === item.id ? item.theme.primary : COLORS.line, backgroundColor: selected === item.id ? item.theme.soft : 'rgba(9,18,32,0.85)', opacity: pressed ? 0.8 : 1 }]}
-            >
-              <View style={styles.heroThumb}>
-                <Image source={getHeroImage(item.id)} style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' }} contentFit="cover" />
-                <LinearGradient colors={['transparent', '#07101B']} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} />
-              </View>
-              <View style={{ flex: 1, paddingVertical: 14, paddingRight: 12, gap: 7 }}>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                  <Tag label={item.region} active={selected === item.id} />
-                  <Text style={styles.heroCode}>{item.code}</Text>
-                </View>
-                <Text style={styles.heroName}>{item.name}</Text>
-                <Text style={styles.heroPhysique}>{item.physique}</Text>
-                <Text style={[styles.heroStyle, { color: item.theme.primary }]}>{item.styleLabel}</Text>
-                <Text style={styles.heroFit}>{item.identityNote}</Text>
-                <Text style={[styles.match, { color: item.theme.primary }]}>{matchScore(profile, item.id)}% MATCH</Text>
-              </View>
-              <View style={[styles.selectGlyph, { borderColor: selected === item.id ? item.theme.primary : COLORS.line, backgroundColor: selected === item.id ? item.theme.primary : 'transparent' }]}>
-                {selected === item.id ? <Check size={13} color="#07101B" strokeWidth={3} /> : <Text style={{ color: COLORS.muted, fontSize: 13, fontWeight: 900 }}>+</Text>}
-              </View>
-            </Pressable>
-          </FadeIn>
-        ))}
-      </View>
-      <Panel style={{ marginTop: 16 }}>
-        <SectionLabel title="身形與戰衣靈感" />
-        <Text style={styles.bodyRef}>{hero.bodyRef}</Text>
-        <Text style={[styles.costumeText, { borderColor: `${hero.theme.primary}30` }]}>{hero.costume}</Text>
-        <Text style={styles.originalNote}>原創徽記 · 原創服裝剪裁 · 不直接複製既有角色</Text>
-        <View style={styles.choiceRow}>{hero.traits.map((trait) => <Tag key={trait} label={trait} active />)}</View>
-      </Panel>
-      <Panel style={{ marginTop: 12, borderColor: `${hero.theme.primary}55` }}>
-        <Text style={styles.quote}>{hero.quoteZh}</Text>
-        <Text style={[styles.quoteEn, { color: hero.theme.primary }]}>{hero.quoteEn}</Text>
-      </Panel>
-      <PrimaryButton title="確認目標 · 啟動英雄契約" onPress={() => onContinue(selected)} style={{ marginTop: 22 }} />
-      <Text style={styles.small}>原創英雄化身 · 非任何既有角色授權 · 不以極端身形或節食為訓練目標</Text>
-    </ScrollView>
+    <PageShell>
+      <div className="sh-page">
+        <HudBar code="03/04 · VESSEL" page="選英雄" right={<HudBack onClick={onBack} label="數據" />} />
+        <TitleBand title="選擇英雄化身" sub={`CHOOSE THE BODY YOU WANT TO BUILD · ${HEROES.length} 個座標`} accent={hero.theme.primary} />
+        <div className="sh-page-body" style={{ gap: 8 }}>
+          <div className="sh-hero-grid">
+            {HEROES.map((item) => {
+              const on = selected === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  className={on ? 'sh-hero-tile on' : 'sh-hero-tile'}
+                  aria-pressed={on}
+                  aria-label={`選擇${item.name}`}
+                  onClick={() => { tapFeedback(); setSelected(item.id); }}
+                  style={{ ['--ht' as string]: item.theme.primary }}
+                >
+                  <Image source={getHeroImage(item.id)} style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' }} contentFit="cover" contentPosition="top" />
+                  <LinearGradient colors={['transparent', 'rgba(4,4,7,0.15)', 'rgba(4,4,7,0.92)']} locations={[0, 0.55, 1]} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} />
+                  <span className="sh-hero-tile-code">{item.code}</span>
+                  <span className="sh-hero-tile-name">{item.name.replace(/型$/, '')}</span>
+                  {on && <span className="sh-hero-tile-tick">SELECTED</span>}
+                </button>
+              );
+            })}
+          </div>
+          <CutPanel line={`${hero.theme.primary}99`} glow style={{ flexShrink: 0 }}>
+            <div key={hero.id} className="sh-fadein" style={{ padding: '10px 12px 11px', display: 'flex', flexDirection: 'column', gap: 4 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                <span style={{ fontFamily: mono, fontSize: 9, letterSpacing: 1.6, color: hero.theme.primary }}>{hero.code} · {hero.styleLabel}</span>
+                <span style={{ marginLeft: 'auto', fontFamily: mono, fontSize: 10, fontWeight: 700, color: hero.theme.primary }}>{matchScore(profile, selected)}% MATCH</span>
+              </div>
+              <div style={{ color: COLORS.text, fontSize: 17, fontWeight: 800, letterSpacing: 1 }}>{hero.name}<span style={{ color: COLORS.muted, fontSize: 11, fontWeight: 500, letterSpacing: 0 }}>　{hero.title}</span></div>
+              <div className="sh-hero-detail-quote" style={{ color: '#b9b9c6', fontSize: 12, lineHeight: '19px', overflow: 'hidden', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical' }}>「{hero.quoteZh}」</div>
+              <div className="sh-hide-short" style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 2 }}>{hero.traits.slice(0, 3).map((trait) => <Tag key={trait} label={trait} active />)}</div>
+            </div>
+          </CutPanel>
+        </div>
+        <div className="sh-dock" style={{ ['--dock-accent' as string]: hero.theme.primary, marginBottom: 'max(10px, env(safe-area-inset-bottom))' }}>
+          <PrimaryButton title="確認目標 · 啟動英雄契約" sub="HERO CONTRACT / READY" onPress={() => onContinue(selected)} />
+          <Text style={styles.small}>英雄化身只作訓練靈感 · 非任何角色官方授權 · 不以極端身形或節食為訓練目標</Text>
+        </div>
+      </div>
+    </PageShell>
   );
 }
 
@@ -165,6 +155,7 @@ export default function Onboarding() {
   const { state, prepareContract } = usePlayer();
   const [, navigate] = useLocation();
   const [step, setStep] = useState(0);
+  const [bodyTab, setBodyTab] = useState<'body' | 'goal' | 'gear' | 'safe'>('body');
   const [rejected, setRejected] = useState(false);
   const [paused, setPaused] = useState(false);
   const [name, setName] = useState(state.playerName === '無名英雄' ? '' : state.playerName);
@@ -218,104 +209,140 @@ export default function Onboarding() {
   }
 
   if (step === 1) {
+    const bmi = profile.heightCm > 0 ? (profile.weightKg / ((profile.heightCm / 100) ** 2)).toFixed(1) : '--';
+    const tabs = [
+      { value: 'body', label: '身型' },
+      { value: 'goal', label: '目標' },
+      { value: 'gear', label: '器材' },
+      { value: 'safe', label: '安全' },
+    ] as const;
+    const tabIndex = tabs.findIndex((t) => t.value === bodyTab);
+    const nextTab = tabs[tabIndex + 1]?.value as 'goal' | 'gear' | 'safe' | undefined;
+    const nextLabel: Record<string, string> = { goal: '訓練目標', gear: '器材傷患', safe: '安全原則' };
     return (
-      <View style={styles.screen}>
-        <ScrollView contentContainerStyle={styles.content} className="rn-scroll">
-          <View style={styles.stepBar}>
-            <Pressable onPress={() => setStep(0)} style={{ paddingVertical: 8, paddingRight: 12 }}><Text style={styles.backText}>‹ 回到起點</Text></Pressable>
-            <Text style={styles.stepCode}>02 / 04 · BODY TRANSFER</Text>
-          </View>
-          <FadeIn>
-            <BodyScan profile={profile} />
-            <Text style={styles.kicker}>NEW WORLD / NEW SELF</Text>
-            <Text style={styles.heading}>先了解你的<Text style={{ color: theme.primary }}>現在。</Text></Text>
-            <Text style={styles.sub}>數據只用來安排合身的任務，不上傳健康資料。你不需要填寫完美數字。</Text>
-          </FadeIn>
-          <FadeIn delay={100} style={{ marginTop: 24 }}>
-            <ScanField label="英雄代號 · 顯示暱稱">
-              <TextInput value={name} onChangeText={setName} maxLength={20} placeholder="無名英雄" placeholderTextColor="#687B92" selectionColor={theme.primary} style={styles.textInput} />
-            </ScanField>
-            <ScanField label="年齡（18–99）">
-              <View style={styles.unitInput}>
-                <TextInput value={profile.age ? String(profile.age) : ''} keyboardType="number-pad" maxLength={2} selectionColor={theme.primary} onChangeText={(text) => update('age', Number(text.replace(/\D/g, '')) || 0)} style={styles.numberInput} />
-                <Text style={styles.unit}>歲</Text>
-              </View>
-            </ScanField>
-            <View style={styles.row}>
-              <View style={{ flex: 1 }}>
-                <ScanField label="身高">
-                  <View style={styles.unitInput}>
-                    <TextInput value={profile.heightCm ? String(profile.heightCm) : ''} keyboardType="decimal-pad" selectionColor={theme.primary} onChangeText={(text) => update('heightCm', Number(text) || 0)} style={styles.numberInput} />
-                    <Text style={styles.unit}>cm</Text>
+      <PageShell>
+        <div className="sh-page">
+          <HudBar code="02/04 · BODY" page="座標登錄" right={<HudBack onClick={() => setStep(0)} label="起點" />} />
+          <TitleBand title="身體座標登錄" sub="LIFE SIGNAL / SYNCING · 數據只存於此裝置" accent={theme.primary} />
+          <div className="sh-page-body" style={{ gap: 8 }}>
+            <div className="sh-scanline" style={{ ['--sc' as string]: theme.primary }}>
+              <span style={{ fontFamily: mono, fontSize: 9, letterSpacing: 1.6, color: theme.primary }}>AGE {String(profile.age || '--').padStart(2, '0')} · H {profile.heightCm || '--'} · W {profile.weightKg || '--'} · BMI {bmi}</span>
+            </div>
+            <SegControl value={bodyTab} onChange={setBodyTab} accent={theme.primary} options={tabs.map((t) => ({ value: t.value, label: t.label }))} />
+            <ScrollView className="rn-scroll sh-ob-scroll" style={{ flex: 1, minHeight: 0 }} contentContainerStyle={{ paddingBottom: 4 }}>
+              {bodyTab === 'body' && (
+                <View>
+                  <ScanField label="英雄代號 · 顯示暱稱">
+                    <TextInput value={name} onChangeText={setName} maxLength={20} placeholder="無名英雄" placeholderTextColor="#687B92" selectionColor={theme.primary} style={styles.compactText} />
+                  </ScanField>
+                  <View style={{ flexDirection: 'row', gap: 14 }}>
+                    <View style={{ flex: 1 }}>
+                      <ScanField label="年齡（18–99）">
+                        <View style={styles.unitInput}>
+                          <TextInput value={profile.age ? String(profile.age) : ''} keyboardType="number-pad" maxLength={2} selectionColor={theme.primary} onChangeText={(text) => update('age', Number(text.replace(/\D/g, '')) || 0)} style={styles.compactNum} />
+                          <Text style={styles.unit}>歲</Text>
+                        </View>
+                      </ScanField>
+                    </View>
+                    <View style={{ flex: 1 }}>
+                      <ScanField label="身高">
+                        <View style={styles.unitInput}>
+                          <TextInput value={profile.heightCm ? String(profile.heightCm) : ''} keyboardType="decimal-pad" selectionColor={theme.primary} onChangeText={(text) => update('heightCm', Number(text) || 0)} style={styles.compactNum} />
+                          <Text style={styles.unit}>cm</Text>
+                        </View>
+                      </ScanField>
+                    </View>
+                    <View style={{ flex: 1 }}>
+                      <ScanField label="體重">
+                        <View style={styles.unitInput}>
+                          <TextInput value={profile.weightKg ? String(profile.weightKg) : ''} keyboardType="decimal-pad" selectionColor={theme.primary} onChangeText={(text) => update('weightKg', Number(text) || 0)} style={styles.compactNum} />
+                          <Text style={styles.unit}>kg</Text>
+                        </View>
+                      </ScanField>
+                    </View>
                   </View>
-                </ScanField>
-              </View>
-              <View style={{ flex: 1 }}>
-                <ScanField label="體重">
-                  <View style={styles.unitInput}>
-                    <TextInput value={profile.weightKg ? String(profile.weightKg) : ''} keyboardType="decimal-pad" selectionColor={theme.primary} onChangeText={(text) => update('weightKg', Number(text) || 0)} style={styles.numberInput} />
-                    <Text style={styles.unit}>kg</Text>
+                  <ScanField label="體脂率 · 可留空（估算即可）">
+                    <View style={styles.unitInput}>
+                      <TextInput value={profile.bodyFat === undefined ? '' : String(profile.bodyFat)} keyboardType="decimal-pad" placeholder="不填也沒關係" placeholderTextColor="#687B92" selectionColor={theme.primary} onChangeText={(text) => { const n = Number(text.replace(/[^\d.]/g, '')); update('bodyFat', text && !Number.isNaN(n) ? n : undefined); }} style={styles.compactNum} />
+                      <Text style={styles.unit}>%</Text>
+                    </View>
+                  </ScanField>
+                  <ScanField label="身份認同 · 只用於尊重你的呈現偏好">
+                    <Choices<Gender> value={profile.gender} onChange={(value) => update('gender', value)} options={[{ value: 'male', label: '男性' }, { value: 'female', label: '女性' }, { value: 'nonbinary', label: '非二元' }, { value: 'undisclosed', label: '不透露' }]} />
+                  </ScanField>
+                  <View className="sh-note" style={{ ['--nc' as string]: theme.primary }}>
+                    <Text style={{ color: theme.primary, fontFamily: mono, fontSize: 9, letterSpacing: 1.6 }}>// SYNC NOTE</Text>
+                    <Text style={styles.small}>數據只用來安排合身的任務，不上傳健康資料。你不需要填寫完美數字。</Text>
                   </View>
-                </ScanField>
-              </View>
-            </View>
-            <ScanField label="體脂率 · 可留空（估算即可）">
-              <View style={styles.unitInput}>
-                <TextInput value={profile.bodyFat === undefined ? '' : String(profile.bodyFat)} keyboardType="decimal-pad" placeholder="不填也沒關係" placeholderTextColor="#687B92" selectionColor={theme.primary} onChangeText={(text) => { const n = Number(text.replace(/[^\d.]/g, '')); update('bodyFat', text && !Number.isNaN(n) ? n : undefined); }} style={styles.numberInput} />
-                <Text style={styles.unit}>%</Text>
-              </View>
-            </ScanField>
-            <ScanField label="身份認同 · 只用於尊重你的呈現偏好">
-              <Choices<Gender> value={profile.gender} onChange={(value) => update('gender', value)} options={[{ value: 'male', label: '男性' }, { value: 'female', label: '女性' }, { value: 'nonbinary', label: '非二元' }, { value: 'undisclosed', label: '暫不透露' }]} />
-            </ScanField>
-            <ScanField label="訓練經驗">
-              <Choices<Experience> value={profile.experience} onChange={(value) => update('experience', value)} options={[{ value: 'beginner', label: '剛起步' }, { value: 'intermediate', label: '有經驗' }, { value: 'advanced', label: '進階' }]} />
-            </ScanField>
-            <ScanField label="身形目標">
-              <Choices<Focus> value={profile.focus} onChange={(value) => update('focus', value)} options={[{ value: 'lean', label: '精實線條' }, { value: 'athletic', label: '運動身形' }, { value: 'strong', label: '力量體格' }]} />
-            </ScanField>
-            <ScanField label="每週可訓練日數">
-              <Choices<number> value={profile.daysPerWeek} onChange={(value) => update('daysPerWeek', value)} options={[2, 3, 4, 5, 6].map((n) => ({ value: n, label: `${n} 天` }))} />
-            </ScanField>
-            <ScanField label="每次願意投入的時間">
-              <Choices<15 | 25 | 40> value={profile.minutes} onChange={(value) => update('minutes', value)} options={[{ value: 15, label: '15 分鐘' }, { value: 25, label: '25 分鐘' }, { value: 40, label: '40 分鐘' }]} />
-            </ScanField>
-            <ScanField label="可用器材">
-              <Choices<Equipment> value={profile.equipment} onChange={(value) => update('equipment', value)} options={[{ value: 'none', label: '無器材' }, { value: 'dumbbell', label: '啞鈴' }, { value: 'gym', label: '健身房' }]} />
-            </ScanField>
-            <ScanField label="目前不適／傷患 · 可多選">
-              <Choices<Injury | 'none'>
-                value={(profile.injuries[0] ?? 'none') as Injury | 'none'}
-                onChange={(value) => update('injuries', value === 'none' ? [] : profile.injuries.includes(value) ? profile.injuries.filter((item) => item !== value) : [...profile.injuries, value])}
-                options={[{ value: 'none', label: '目前無不適' }, { value: 'knee', label: '膝蓋' }, { value: 'shoulder', label: '肩膀' }, { value: 'back', label: '腰背' }, { value: 'wrist', label: '手腕' }]}
-              />
-              {profile.injuries.length > 1 && <Text style={styles.small}>已選：{profile.injuries.map((i) => ({ knee: '膝蓋', shoulder: '肩膀', back: '腰背', wrist: '手腕' }[i])).join('、')}</Text>}
-              <Text style={styles.small}>傷患動作會被替換。開始前請先取得醫生／物理治療師許可，遊戲不能取代診療。</Text>
-            </ScanField>
-            <Panel style={{ marginTop: 8 }}>
-              <Text style={styles.safetyTitle}>安全與契約原則</Text>
-              {SAFETY_RULES.map((rule, index) => <Text key={rule} style={styles.safetyText}>{index + 1}. {rule}</Text>)}
-              <Pressable
-                accessibilityRole="checkbox"
-                accessibilityState={{ checked: profile.safetyAccepted }}
-                onPress={() => { tapFeedback(); update('safetyAccepted', !profile.safetyAccepted); }}
-                style={styles.consent}
-              >
-                <View style={[styles.checkBox, { borderColor: profile.safetyAccepted ? theme.primary : COLORS.line, backgroundColor: profile.safetyAccepted ? theme.primary : 'transparent' }]}>
-                  {profile.safetyAccepted && <Check size={15} color="#07101B" strokeWidth={3} />}
                 </View>
-                <Text style={styles.consentText}>我已閱讀安全原則，會聆聽身體、循序漸進，並為自己的訓練負責。</Text>
-              </Pressable>
-            </Panel>
+              )}
+              {bodyTab === 'goal' && (
+                <View>
+                  <ScanField label="訓練經驗">
+                    <Choices<Experience> value={profile.experience} onChange={(value) => update('experience', value)} options={[{ value: 'beginner', label: '剛起步' }, { value: 'intermediate', label: '有經驗' }, { value: 'advanced', label: '進階' }]} />
+                  </ScanField>
+                  <ScanField label="身形目標">
+                    <Choices<Focus> value={profile.focus} onChange={(value) => update('focus', value)} options={[{ value: 'lean', label: '精實線條' }, { value: 'athletic', label: '運動身形' }, { value: 'strong', label: '力量體格' }]} />
+                  </ScanField>
+                  <ScanField label="每週可訓練日數">
+                    <Choices<number> value={profile.daysPerWeek} onChange={(value) => update('daysPerWeek', value)} options={[2, 3, 4, 5, 6].map((n) => ({ value: n, label: `${n} 天` }))} />
+                  </ScanField>
+                  <ScanField label="每次願意投入的時間">
+                    <Choices<15 | 25 | 40> value={profile.minutes} onChange={(value) => update('minutes', value)} options={[{ value: 15, label: '15 分鐘' }, { value: 25, label: '25 分鐘' }, { value: 40, label: '40 分鐘' }]} />
+                  </ScanField>
+                </View>
+              )}
+              {bodyTab === 'gear' && (
+                <View>
+                  <ScanField label="可用器材">
+                    <Choices<Equipment> value={profile.equipment} onChange={(value) => update('equipment', value)} options={[{ value: 'none', label: '無器材' }, { value: 'dumbbell', label: '啞鈴' }, { value: 'gym', label: '健身房' }]} />
+                  </ScanField>
+                  <ScanField label="目前不適／傷患 · 可多選">
+                    <Choices<Injury | 'none'>
+                      value={(profile.injuries[0] ?? 'none') as Injury | 'none'}
+                      onChange={(value) => update('injuries', value === 'none' ? [] : profile.injuries.includes(value) ? profile.injuries.filter((item) => item !== value) : [...profile.injuries, value])}
+                      options={[{ value: 'none', label: '目前無不適' }, { value: 'knee', label: '膝蓋' }, { value: 'shoulder', label: '肩膀' }, { value: 'back', label: '腰背' }, { value: 'wrist', label: '手腕' }]}
+                    />
+                    {profile.injuries.length > 1 && <Text style={styles.small}>已選：{profile.injuries.map((i) => ({ knee: '膝蓋', shoulder: '肩膀', back: '腰背', wrist: '手腕' }[i])).join('、')}</Text>}
+                    <Text style={styles.small}>傷患動作會被替換。開始前請先取得醫生／物理治療師許可，遊戲不能取代診療。</Text>
+                  </ScanField>
+                </View>
+              )}
+              {bodyTab === 'safe' && (
+                <CutPanel line="rgba(72,72,86,0.9)">
+                  <View style={{ padding: 12 }}>
+                    <Text style={styles.safetyTitle}>安全與契約原則</Text>
+                    {SAFETY_RULES.map((rule, index) => <Text key={rule} style={styles.safetyText}><Text style={{ color: theme.primary }}>{String(index + 1).padStart(2, '0')} </Text>{rule}</Text>)}
+                    <Pressable
+                      accessibilityRole="checkbox"
+                      accessibilityState={{ checked: profile.safetyAccepted }}
+                      onPress={() => { tapFeedback(); update('safetyAccepted', !profile.safetyAccepted); }}
+                      style={styles.consent}
+                    >
+                      <View style={[styles.checkBox, { borderColor: profile.safetyAccepted ? theme.primary : COLORS.line, backgroundColor: profile.safetyAccepted ? theme.primary : 'transparent' }]}>
+                        {profile.safetyAccepted && <Check size={15} color="#07101B" strokeWidth={3} />}
+                      </View>
+                      <Text style={styles.consentText}>我已閱讀安全原則，會聆聽身體、循序漸進，並為自己的訓練負責。</Text>
+                    </Pressable>
+                  </View>
+                </CutPanel>
+              )}
+            </ScrollView>
+          </div>
+          <div className="sh-dock" style={{ ['--dock-accent' as string]: theme.primary, marginBottom: 'max(10px, env(safe-area-inset-bottom))' }}>
             {!!error && <Text accessibilityLiveRegion="polite" style={styles.error}>{error}</Text>}
-            <PrimaryButton title="計算異世界座標" onPress={confirmBody} style={{ marginTop: 20 }} />
-            <View style={{ alignItems: 'center', marginTop: 14, gap: 8 }}>
-              <View style={{ width: '60%' }}><ProgressBar value={0.5} /></View>
-              <Text style={styles.small}>50% · 個人資料只保存在此裝置</Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 8 }}>
+              <View style={{ flex: 1 }}><ProgressBar value={[0.2, 0.4, 0.6, 0.8][Math.max(0, tabIndex)]} /></View>
+              <Text style={{ fontFamily: mono, fontSize: 9, letterSpacing: 1.2, color: COLORS.muted }}>{bodyTab === 'safe' ? 'SYNC READY' : `${tabIndex + 1} / 4`}</Text>
             </View>
-          </FadeIn>
-        </ScrollView>
-      </View>
+            {nextTab ? (
+              <PrimaryButton title={`下一步 · ${nextLabel[nextTab]}`} sub="NEXT STEP ▸" onPress={() => setBodyTab(nextTab)} />
+            ) : (
+              <PrimaryButton title="計算異世界座標" sub="TRANSFER ▸" onPress={confirmBody} />
+            )}
+          </div>
+        </div>
+      </PageShell>
     );
   }
 
@@ -405,24 +432,26 @@ const styles = {
   scanTitle: { color: COLORS.text, fontWeight: 700, fontSize: 18, marginTop: 10, marginBottom: 4 },
   scanSub: { color: COLORS.muted, fontSize: 10, marginBottom: 12 },
   scanPills: { flexDirection: 'row', gap: 6 },
-  field: { marginBottom: 24, position: 'relative' },
-  fieldLabel: { color: COLORS.text, fontSize: 13, fontWeight: 600, marginBottom: 11 },
+  field: { marginBottom: 11, position: 'relative' },
+  fieldLabel: { color: '#b9b9c6', fontFamily: mono, fontSize: 10, letterSpacing: 1.2, fontWeight: 700, marginBottom: 6 },
+  compactText: { minHeight: 38, borderBottomWidth: 1, borderBottomStyle: 'solid', borderBottomColor: 'rgba(72,72,86,0.9)', color: COLORS.text, fontSize: 16, paddingHorizontal: 2 },
+  compactNum: { minHeight: 38, borderBottomWidth: 1, borderBottomStyle: 'solid', borderBottomColor: 'rgba(72,72,86,0.9)', color: COLORS.text, fontSize: 18, fontFamily: mono, fontWeight: 700, flex: 1, minWidth: 0, padding: 0 },
   textInput: { borderBottomColor: COLORS.line, borderBottomWidth: 1, borderBottomStyle: 'solid', minHeight: 48, color: COLORS.text, fontSize: 15, paddingHorizontal: 2 },
   numberInput: { minHeight: 48, borderBottomWidth: 1, borderBottomStyle: 'solid', borderBottomColor: COLORS.line, color: COLORS.text, fontSize: 24, fontFamily: mono, fontWeight: 700, flex: 1, padding: 0 },
   unit: { color: COLORS.muted, fontFamily: mono, fontSize: 12 },
   unitInput: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   row: { flexDirection: 'row', gap: 26 },
   choices: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  choice: { minHeight: 40, minWidth: 66, borderRadius: 8, borderWidth: 1, borderStyle: 'solid', paddingHorizontal: 12, paddingVertical: 9, alignItems: 'center', justifyContent: 'center', flexGrow: 1 },
+  choice: { minHeight: 36, minWidth: 0, borderWidth: 1, borderStyle: 'solid', paddingHorizontal: 8, paddingVertical: 7, alignItems: 'center', justifyContent: 'center', flexGrow: 1, clipPath: 'polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 0 100%)', transition: 'background-color .18s, color .18s' },
   choiceText: { fontSize: 12, fontWeight: 600 },
   choiceRow: { flexDirection: 'row', gap: 8, marginTop: 14 },
-  safetyTitle: { color: COLORS.text, fontWeight: 800, marginBottom: 12 },
+  safetyTitle: { color: COLORS.text, fontWeight: 800, marginBottom: 10, fontSize: 13 },
   safetyText: { color: COLORS.muted, fontSize: 11, lineHeight: '19px', marginBottom: 8 },
   consent: { flexDirection: 'row', gap: 10, marginTop: 10, alignItems: 'flex-start' },
   checkBox: { width: 22, height: 22, borderWidth: 1, borderStyle: 'solid', borderRadius: 5, alignItems: 'center', justifyContent: 'center', marginTop: 1, flexShrink: 0 },
   consentText: { flex: 1, color: COLORS.text, fontSize: 12, lineHeight: '20px' },
   small: { color: COLORS.muted, fontSize: 10, lineHeight: '18px', marginTop: 10 },
-  error: { color: COLORS.danger, fontSize: 12, lineHeight: '19px', marginTop: 14 },
+  error: { color: COLORS.danger, fontSize: 12, lineHeight: '18px', marginBottom: 8 },
   transfer: { flex: 1, alignItems: 'center', justifyContent: 'space-around', padding: 30 },
   transferTitle: { alignItems: 'center', gap: 12, marginTop: 30 },
   transferKicker: { color: '#72E6FF', fontFamily: mono, letterSpacing: 3, fontSize: 9 },

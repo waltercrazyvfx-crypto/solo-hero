@@ -5,7 +5,7 @@ import { useBrowserLocation } from 'wouter/use-browser-location';
 import { useHashLocation } from 'wouter/use-hash-location';
 import ErrorBoundary from './components/ErrorBoundary';
 import { PlayerProvider, usePlayer } from './game/player-provider';
-import { useTheme } from './game/ui';
+import { AMBER, useTheme } from './game/ui';
 import { FailureOverlay } from './game/failure-overlay';
 import Home from './pages/Home';
 import Onboarding from './pages/Onboarding';
@@ -35,8 +35,11 @@ const TITLES: Record<string, string> = {
 function BootScreen() {
   return (
     <div style={{ height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', background: COLORS.background }}>
-      <div className="sh-pulse" style={{ fontFamily: 'ui-monospace, Menlo, monospace', fontSize: 10, letterSpacing: 4, color: '#72E6FF' }}>
-        SYNCING PLAYER DATA…
+      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12 }}>
+        <div className="sh-hazard" style={{ width: 120, ['--sh-amber' as string]: AMBER }} />
+        <div className="sh-pulse sh-mono" style={{ fontSize: 10, letterSpacing: 4, color: '#7AF5FF' }}>
+          SYNCING PLAYER DATA…
+        </div>
       </div>
     </div>
   );
@@ -52,8 +55,8 @@ function TabBar() {
     { path: '/team', label: '隊伍', Icon: Users },
   ];
   return (
-    <nav className="sh-tabbar" style={{ borderColor: `${theme.primary}3D` }} role="tablist" aria-label="遊戲導航">
-      {tabs.map(({ path, label, Icon }) => {
+    <nav className="sh-tabbar" style={{ borderColor: `${theme.primary}55`, ['--tab-accent' as string]: theme.primary }} role="tablist" aria-label="遊戲導航">
+      {tabs.map(({ path, label, Icon }, index) => {
         const active = location === path;
         return (
           <a
@@ -63,12 +66,13 @@ function TabBar() {
             role="tab"
             aria-selected={active}
             aria-label={label}
-            style={{ color: active ? theme.primary : COLORS.muted }}
+            style={{ color: active ? theme.primary : '#7d7d8a' }}
             onClick={(e) => { e.preventDefault(); navigate(path); if (typeof navigator !== 'undefined' && navigator.vibrate) navigator.vibrate(8); }}
           >
-            <span className="sh-tab-icon" style={active ? { backgroundColor: `${theme.primary}16`, borderColor: `${theme.primary}50` } : undefined}>
-              <Icon size={21} strokeWidth={1.75} />
-              {active && <span style={{ position: 'absolute', bottom: -3, width: 3, height: 3, borderRadius: 2, backgroundColor: theme.primary }} />}
+            {active && <span className="sh-tab-active-bar" />}
+            <span className="sh-tab-idx" style={{ color: active ? theme.primary : undefined }}>{String(index + 1).padStart(2, '0')}</span>
+            <span className="sh-tab-icon" style={active ? { backgroundColor: `${theme.primary}18`, borderColor: `${theme.primary}66` } : undefined}>
+              <Icon size={20} strokeWidth={active ? 2 : 1.6} />
             </span>
             <span className="sh-tab-label">{label}</span>
           </a>

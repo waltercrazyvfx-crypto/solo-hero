@@ -1,4 +1,4 @@
-import { HERO_MAP } from './heroes';
+import { HERO_MAP, getHero } from './heroes';
 import type { GameState, HeroId, Mission, PlayerProfile, TrainingAction } from './types';
 
 export const clamp = (n: number, min: number, max: number) => Math.min(max, Math.max(min, n));
@@ -24,9 +24,9 @@ export function createGuestId(): string {
 }
 export function createGameState(): GameState {
   return {
-    version: 1, hydrated: false, onboarded: false, playerName: '無名英雄', heroId: 'guardian', profile: null,
+    version: 1, hydrated: false, onboarded: false, playerName: '無名英雄', heroId: 'saitama', profile: null,
     createdAt: new Date().toISOString(), totalExp: 0, discipline: 100, sp: 0, streak: 0, bestStreak: 0,
-    attributes: { power: 1, agility: 1, vitality: 1 }, taskDay: dayKey(), completedIds: [], checkins: {}, failures: {},
+    attributes: { power: 1, agility: 1, vitality: 1 }, taskDay: dayKey(), completedIds: [], setsDone: {}, checkins: {}, failures: {},
     bossDamage: {}, bossClaimed: {}, lastCheckinDay: null, guestId: createGuestId(), guildId: null, guildCode: null, guildName: null, guildMembers: 0,
   };
 }
@@ -44,11 +44,11 @@ export function getBmi(profile: PlayerProfile) {
   return profile.weightKg / ((profile.heightCm / 100) ** 2);
 }
 export function matchScore(profile: PlayerProfile, heroId: HeroId): number {
-  const hero = HERO_MAP[heroId];
+  const hero = HERO_MAP[heroId] ?? getHero(heroId);
   let score = 82;
   if (profile.focus === hero.focus) score += 10;
   if (profile.injuries.length > 0) score += 2;
-  if (profile.equipment === 'gym' && (heroId === 'guardian' || heroId === 'valkyrie')) score += 2;
+  if (profile.equipment === 'gym' && hero.focus === 'strong') score += 2;
   if (profile.experience === 'beginner' && hero.focus === 'athletic') score += 3;
   return clamp(score, 60, 98);
 }
@@ -66,15 +66,15 @@ export function generateMission(profile: PlayerProfile, heroId: HeroId, day = da
   const sets = (profile.minutes === 15 ? 2 : profile.minutes === 25 ? 3 : 4) - (profile.age >= 55 ? 1 : 0);
   const reps = lowImpact ? '6–8' : profile.experience === 'intermediate' ? '8–10' : '10–12';
   const actions: TrainingAction[] = [];
-  const add = (tutorialId: string, name: string, code: string, dose: string, target: string, extra = {}) => {
-    actions.push({ id: `${day}-${tutorialId}-${actions.length}`, tutorialId, name, code, dose, target, ...extra });
+  const add = (tutorialId: string, name: string, code: string, dose: string, target: string, extra: { sets?: number; warmup?: boolean; cooldown?: boolean; seconds?: number } = {}) => {
+    actions.push({ id: `${day}-${tutorialId}-${actions.length}`, tutorialId, name, code, dose, target, sets: extra.sets ?? 1, ...extra });
   };
   add('walk', '輕鬆熱身', 'WARM-UP', '3 分鐘 · 可說話的節奏', '呼吸與關節', { warmup: true, seconds: 180 });
   const injuries = profile.injuries;
   const push = injuries.includes('shoulder') || injuries.includes('wrist') || injuries.includes('back') || (profile.age >= 65 && profile.experience === 'beginner') ? 'bridge' : 'pushup';
   const pull = injuries.includes('shoulder') || injuries.includes('back') || profile.equipment === 'none' ? 'deadbug' : 'row';
   const legs = injuries.includes('knee') || injuries.includes('back') || getBmi(profile) >= 35 ? 'bridge' : 'squat';
-  const core = heroId === 'skitter' ? 'deadbug' : 'deadbug';
+  const core = 'deadbug';
   const hinge = injuries.includes('back') || injuries.includes('knee') ? 'rest' : 'hinge';
   const shoulder = injuries.length > 0 || profile.equipment === 'none' ? 'walk' : 'shoulder';
   const options = profile.minutes === 15
@@ -83,18 +83,23 @@ export function generateMission(profile: PlayerProfile, heroId: HeroId, day = da
       ? [push, legs, profile.focus === 'lean' ? 'walk' : pull, profile.focus === 'strong' && !injuries.includes('shoulder') ? shoulder : hinge, 'rest']
       : [push, legs, pull, profile.focus === 'lean' ? 'walk' : hinge, profile.focus === 'strong' && !injuries.includes('shoulder') ? shoulder : core, 'rest'];
   for (const id of Array.from(new Set(options))) {
-    if (id === 'bridge') add('bridge', '臀橋替代訓練', 'LOW IMPACT', `${sets} 組 × 8–12 次`, '低衝擊力量');
-    else if (id === 'squat') add('squat', '椅子深蹲', 'GROUND POWER', `${sets} 組 × ${reps} 次`, '大腿與臀部');
-    else if (id === 'pushup') add('pushup', '斜面俯臥撐', 'PUSH FORCE', `${sets} 組 × ${reps} 次`, '胸肩與手臂');
-    else if (id === 'row') add('row', '輕啞鈴划船', 'PULL BACK', `${sets} 組 × 8–12 次／側`, '背部');
-    else if (id === 'hinge') add('hinge', '無痛髖鉸鏈', 'HINGE CRAFT', `${sets} 組 × 8 次`, '臀部與腿後側');
-    else if (id === 'shoulder') add('shoulder', '輕量肩推', 'SKY PRESS', `${sets} 組 × 8 次`, '肩膀');
-    else if (id === 'deadbug') add('deadbug', '死蟲式核心', 'CORE SEAL', `${sets} 組 × 6–8 次／側`, '核心');
+    if (id === 'bridge') add('bridge', '臀橋替代訓練', 'LOW IMPACT', `${sets} 組 × 8–12 次`, '低衝擊力量', { sets });
+    else if (id === 'squat') add('squat', '椅子深蹲', 'GROUND POWER', `${sets} 組 × ${reps} 次`, '大腿與臀部', { sets });
+    else if (id === 'pushup') add('pushup', '斜面俯臥撐', 'PUSH FORCE', `${sets} 組 × ${reps} 次`, '胸肩與手臂', { sets });
+    else if (id === 'row') add('row', '輕啞鈴划船', 'PULL BACK', `${sets} 組 × 8–12 次／側`, '背部', { sets });
+    else if (id === 'hinge') add('hinge', '無痛髖鉸鏈', 'HINGE CRAFT', `${sets} 組 × 8 次`, '臀部與腿後側', { sets });
+    else if (id === 'shoulder') add('shoulder', '輕量肩推', 'SKY PRESS', `${sets} 組 × 8 次`, '肩膀', { sets });
+    else if (id === 'deadbug') add('deadbug', '死蟲式核心', 'CORE SEAL', `${sets} 組 × 6–8 次／側`, '核心', { sets });
     else if (id === 'walk') add('walk', '恢復步行', 'RECOVERY', '5 分鐘 · 室內或安全路線', '心肺恢復', { seconds: 300 });
     else if (id === 'rest') add('rest', '呼吸與恢復', 'SYSTEM PAUSE', '3 分鐘 · 自然呼吸', '恢復', { cooldown: true, seconds: 180 });
   }
   const safetyNote = injuries.length > 0 ? '已按你提供的傷患移除部分高負荷動作。先取得專業人員許可，只做無痛幅度。' : '先熱身，循序漸進；任何急性痛楚請立即停止。';
   return { day, heroId, title: `${hero.name}的今日契約`, duration: profile.minutes, actions, estimatedExp: estimateRewards(profile, 1).total, safetyNote };
+}
+/** Completed sets for an action id, clamped to its target. */
+export function actionSets(action: TrainingAction, state: Pick<GameState, 'setsDone' | 'completedIds'>) {
+  const done = state.setsDone?.[action.id] ?? 0;
+  return Math.max(0, Math.min(action.sets, done));
 }
 export function hasPendingMissedDay(state: GameState, today = dayKey()): boolean {
   return !!state.lastCheckinDay && state.lastCheckinDay < previousDay(today) && !state.failures[previousDay(today)];

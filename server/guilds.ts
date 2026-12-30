@@ -14,7 +14,7 @@ const DAY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 const playerInput = z.object({
   guestId: z.string().min(8).max(64),
   name: z.string().max(64).optional(),
-  heroId: z.enum(HERO_IDS).default("guardian"),
+  heroId: z.enum(HERO_IDS).default("saitama"),
   level: z.number().int().min(1).max(9999).default(1),
   streak: z.number().int().min(0).max(99999).default(0),
   discipline: z.number().int().min(1).max(99999).default(100),

@@ -10,24 +10,24 @@ function ready(day = dayKey()): GameState {
 }
 describe('hero daily fitness contract', () => {
   it('generates a duration and equipment-aware plan with warm-up and cool-down', () => {
-    const short = generateMission({ ...profile, minutes: 15 }, 'kaen');
-    const long = generateMission({ ...profile, minutes: 40, equipment: 'gym' }, 'kaen');
+    const short = generateMission({ ...profile, minutes: 15 }, 'saitama');
+    const long = generateMission({ ...profile, minutes: 40, equipment: 'gym' }, 'saitama');
     expect(short.actions.length).toBeLessThan(long.actions.length);
     expect(short.actions[0].warmup).toBe(true);
     expect(short.actions.at(-1)?.cooldown).toBe(true);
     expect(long.actions.some((action) => action.tutorialId === 'row')).toBe(true);
     for (const focus of ['strong', 'lean', 'athletic'] as const) {
-      const mission = generateMission({ ...profile, focus }, 'guardian');
+      const mission = generateMission({ ...profile, focus }, 'wonder-woman');
       expect(new Set(mission.actions.map((action) => action.id)).size).toBe(mission.actions.length);
     }
   });
   it('replaces high-load exercises for each injury and never requires equipment for no-equipment players', () => {
     for (const injury of ['knee', 'shoulder', 'back', 'wrist'] as const) {
-      const mission = generateMission({ ...profile, injuries: [injury] }, 'guardian');
+      const mission = generateMission({ ...profile, injuries: [injury] }, 'wonder-woman');
       expect(mission.actions.some((action) => action.tutorialId === 'shoulder')).toBe(false);
       expect(mission.actions.some((action) => action.tutorialId === 'row')).toBe(false);
     }
-    const mission = generateMission({ ...profile, injuries: ['back'] }, 'guardian');
+    const mission = generateMission({ ...profile, injuries: ['back'] }, 'wonder-woman');
     expect(mission.actions.some((action) => action.tutorialId === 'squat' || action.tutorialId === 'hinge' || action.tutorialId === 'row')).toBe(false);
   });
   it('awards exactly one reward only when all exercises are completed', () => {

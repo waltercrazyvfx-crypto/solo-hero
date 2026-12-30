@@ -1,4 +1,23 @@
-export type HeroId = 'guardian' | 'nocturne' | 'valkyrie' | 'skitter' | 'kaen';
+export type HeroId =
+  | 'wonder-woman'
+  | 'black-widow'
+  | 'supergirl'
+  | 'batman'
+  | 'spiderman'
+  | 'captain-america'
+  | 'saitama'
+  | 'iron-man'
+  | 'thor'
+  | 'black-panther'
+  | 'flash'
+  | 'scarlet-witch'
+  | 'captain-marvel'
+  | 'kamen-rider-kuuga'
+  | 'ultraman-tiga'
+  | 'goku'
+  | 'all-might'
+  | 'mikasa'
+  | 'sailor-moon';
 export type Gender = 'male' | 'female' | 'nonbinary' | 'undisclosed';
 export type Experience = 'beginner' | 'intermediate' | 'advanced';
 export type Equipment = 'none' | 'dumbbell' | 'gym';
@@ -92,6 +111,8 @@ export interface GameState {
   attributes: Attributes;
   taskDay: string;
   completedIds: string[];
+  /** Today's completed sets per training action id. */
+  setsDone: Record<string, number>;
   checkins: Record<string, CheckInResult>;
   failures: Record<string, FailureResult>;
   bossDamage: Record<string, number>;
@@ -112,6 +133,8 @@ export interface TrainingAction {
   dose: string;
   seconds?: number;
   target: string;
+  /** Number of sets the player should complete for this action. */
+  sets: number;
   warmup?: boolean;
   cooldown?: boolean;
 }

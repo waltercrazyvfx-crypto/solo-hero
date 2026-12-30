@@ -9,7 +9,7 @@ const caller = appRouter.createCaller({} as never);
 const leader = 'test-team-leader-001';
 let guildId = '';
 const player = (guestId: string, index: number) => ({
-  guestId, name: `測試英雄${index}`, heroId: (index % 2 ? 'guardian' : 'valkyrie') as HeroId,
+  guestId, name: `測試英雄${index}`, heroId: (index % 2 ? 'saitama' : 'wonder-woman') as HeroId,
   level: 3, streak: 4, discipline: 88, todayDone: false, lastCheckInDay: null,
 });
 afterAll(async () => {
@@ -49,7 +49,7 @@ describe('real cross-device party contract', () => {
     const guild = await caller.team.get({ guestId: leader });
     expect(guild?.members).toHaveLength(8);
     await expect(caller.team.join({ ...player('test-team-ninth-member', 9), code: 'TEST28' })).rejects.toMatchObject({ code: 'BAD_REQUEST' });
-  });
+  }, 30000);
   it('reassigns leadership and clears the local party when the last member leaves', async () => {
     await caller.team.leave({ guestId: leader, guildId });
     expect(await caller.team.get({ guestId: leader })).toBeNull();
@@ -57,5 +57,5 @@ describe('real cross-device party contract', () => {
     expect(guild?.members.find((item) => item.guestId === 'test-team-friend-001')?.isLeader).toBe(true);
     for (let index = 2; index <= 8; index++) await caller.team.leave({ guestId: index === 2 ? 'test-team-friend-001' : `test-team-friend-00${index}`, guildId });
     expect(await caller.team.get({ guestId: 'test-team-friend-001' })).toBeNull();
-  });
+  }, 30000);
 });

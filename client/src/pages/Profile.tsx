@@ -1,27 +1,30 @@
 import React, { useState } from 'react';
 import { useLocation } from 'wouter';
-import { ArrowUpRight, CheckCircle2, ChevronLeft } from 'lucide-react';
-import { DataRow, GhostButton, HeroImage, PageShell, Panel, PrimaryButton, ProgressBar, ScanOverlay, SectionLabel, Tag, tapFeedback, useTheme } from '@/game/ui';
-import { Pressable, ScrollView, Text, TextInput, View, type StyleInput } from '@/game/primitives';
+import { ArrowUpRight } from 'lucide-react';
+import { CutPanel, DataRow, HeroImage, HudBack, MAGENTA, PageFrame, PrimaryButton, ProgressBar, SegControl, SectionLabel, Tag, tapFeedback, useTheme } from '@/game/ui';
+import { Image, Pressable, Text, TextInput, View } from '@/game/primitives';
 import { TUTORIALS } from '@shared/game/exercises';
 import { getBmi, maxDiscipline, matchScore } from '@shared/game/engine';
 import { COLORS, HEROES, getHero } from '@shared/game/heroes';
 import { usePlayer } from '@/game/player-provider';
 import type { HeroId } from '@shared/game/types';
 
-const mono = 'ui-monospace, SFMono-Regular, Menlo, monospace';
+const mono = '"SF Mono", ui-monospace, Menlo, monospace';
 const genderLabel = { male: '男性', female: '女性', nonbinary: '非二元', undisclosed: '暫不透露' };
 const equipmentLabel = { none: '無器材', dumbbell: '啞鈴', gym: '健身房' };
 const experienceLabel = { beginner: '剛起步', intermediate: '有經驗', advanced: '進階' };
 const injuryLabel = { knee: '膝蓋', shoulder: '肩膀', back: '腰背', wrist: '手腕' };
+type Tab = 'stats' | 'vessel' | 'body' | 'codex' | 'system';
 
 export default function Profile() {
   const { state, level, updateName, failToday, resetAll, prepareContract } = usePlayer();
   const theme = useTheme();
   const [, navigate] = useLocation();
+  const [tab, setTab] = useState<Tab>('stats');
   const [nameOpen, setNameOpen] = useState(false);
   const [name, setName] = useState(state.playerName);
   const [candidate, setCandidate] = useState<HeroId | null>(null);
+  const [confirmHeroOpen, setConfirmHeroOpen] = useState(false);
   const [failureOpen, setFailureOpen] = useState(false);
   const [resetOpen, setResetOpen] = useState(false);
   if (!state.profile) return null;
@@ -39,226 +42,228 @@ export default function Profile() {
     if (!candidate) return;
     prepareContract({ ...userProfile, focus: getHero(candidate).focus }, candidate, state.playerName);
     setCandidate(null);
+    setConfirmHeroOpen(false);
     navigate('/ceremony');
   };
   const confirmFailure = () => { failToday(); setFailureOpen(false); };
   const confirmReset = () => { resetAll(); setResetOpen(false); navigate('/'); };
 
   const modal = (open: boolean, close: () => void, children: React.ReactNode, accent?: string) => open && (
-    <View style={styles.backdrop}>
-      <View className="sh-fadein" style={[styles.modal, accent ? { borderColor: accent } : null]}>{children}</View>
+    <View style={{ position: 'absolute', inset: 0, backgroundColor: '#000000D9', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 22, zIndex: 50 }}>
+      <div className="sh-fadein" style={{ display: 'flex', flexDirection: 'column', width: '100%', maxWidth: 420 }}>
+        <CutPanel line={accent ?? 'rgba(64,64,78,0.9)'} bracket={accent ?? theme.primary} fill="#0d0d12">
+          <View style={{ padding: 22, gap: 8 }}>{children}</View>
+        </CutPanel>
+      </div>
     </View>
   );
 
+  let dock: React.ReactNode;
+  if (tab === 'vessel') {
+    dock = candidate ? (
+      <View style={{ flexDirection: 'row', gap: 8 }}>
+        <PrimaryButton title="取消" secondary onPress={() => setCandidate(null)} style={{ flex: 1 }} />
+        <PrimaryButton title={`重新締約 · ${getHero(candidate).name}`} sub="CHANGE AVATAR" onPress={() => setConfirmHeroOpen(true)} style={{ flex: 2 }} />
+      </View>
+    ) : <PrimaryButton title="返回主基地" secondary onPress={back} />;
+  } else if (tab === 'system') {
+    dock = (
+      <View style={{ gap: 8 }}>
+        <View style={{ flexDirection: 'row', gap: 8 }}>
+          <PrimaryButton title="修改代號" onPress={() => { setName(state.playerName); setNameOpen(true); }} style={{ flex: 1 }} />
+          <PrimaryButton title={failureTestLabel.split(' · ')[0]} secondary onPress={() => setFailureOpen(true)} style={{ flex: 1 }} />
+        </View>
+        <Pressable accessibilityRole="button" accessibilityLabel="重置示範進度" onPress={() => setResetOpen(true)} style={{ alignItems: 'center', paddingVertical: 6 }}>
+          <Text style={{ color: MAGENTA, fontSize: 11 }}>重置示範進度 · 重新轉生</Text>
+        </Pressable>
+      </View>
+    );
+  } else {
+    dock = <PrimaryButton title="返回主基地" sub="BACK TO BASE" onPress={back} />;
+  }
+
   return (
-    <PageShell>
-      <ScrollView contentContainerStyle={styles.content} className="rn-scroll">
-        <View style={styles.topbar}>
-          <Pressable accessibilityRole="button" accessibilityLabel="返回主基地" onPress={back} style={{ padding: 8 }}>
-            <ChevronLeft size={28} color={COLORS.text} />
-          </Pressable>
-          <Text style={styles.kicker}>PLAYER TERMINAL · 英雄終端</Text>
-          <View style={{ width: 44 }} />
-        </View>
-
-        <View style={styles.heroStage}>
-          <HeroImage heroId={state.heroId} position="top" />
-          <ScanOverlay />
-          <View style={styles.heroOverlay}>
-            <Tag label={`${hero.code} · AVATAR`} active />
-            <Text style={styles.heroName}>{hero.name}</Text>
-            <Text style={styles.muted}>{hero.title} · {hero.physique}</Text>
-            <Text style={[styles.heroStyle, { color: theme.primary }]}>{hero.styleLabel}</Text>
+    <PageFrame
+      code="TERM-00"
+      page="SYS"
+      title="英雄終端"
+      sub={`PLAYER TERMINAL · ${state.playerName} · LV.${String(level.level).padStart(2, '0')}`}
+      vertical="終端"
+      accent={theme.primary}
+      noTabBar
+      back={<HudBack onClick={back} label="主基地" />}
+      right={<span style={{ color: theme.primary }}>{matchScore(userProfile, state.heroId)}% MATCH</span>}
+      dock={dock}
+    >
+      <CutPanel style={{ flexShrink: 0 }} line={`${theme.primary}55`}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 8 }}>
+          <View style={{ width: 76, height: 84, position: 'relative', background: `radial-gradient(circle, ${theme.soft}, #07070b)`, flexShrink: 0, clipPath: 'polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px)' }}>
+            <HeroImage heroId={state.heroId} contained />
+          </View>
+          <View style={{ flex: 1, minWidth: 0, gap: 3 }}>
+            <Text numberOfLines={1} style={{ color: COLORS.text, fontSize: 20, fontWeight: 900, letterSpacing: 1.5 }}>{hero.name}</Text>
+            <Text style={{ color: theme.primary, fontSize: 9, fontFamily: mono, letterSpacing: 1.2 }}>{hero.code} · {hero.title}</Text>
+            <Text numberOfLines={1} style={{ color: '#9a9aa8', fontSize: 10 }}>{hero.physique}</Text>
+            <View style={{ flexDirection: 'row', gap: 4, marginTop: 2 }}>{hero.traits.map((t) => <Tag key={t} label={t} />)}</View>
           </View>
         </View>
+      </CutPanel>
+      <SegControl value={tab} options={[{ value: 'stats', label: '屬性' }, { value: 'vessel', label: '化身' }, { value: 'body', label: '數據' }, { value: 'codex', label: '圖鑑' }, { value: 'system', label: '系統' }]} onChange={setTab} accent={theme.primary} />
 
-        <View style={styles.identityRow}>
-          <View>
-            <Text style={styles.playerName}>{state.playerName}</Text>
-            <Text style={styles.muted}>LV.{level.level} · 從 {state.createdAt.slice(0, 10)} 開始的契約</Text>
-          </View>
-          <GhostButton title="修改代號" onPress={() => { setName(state.playerName); setNameOpen(true); }} />
+      {tab === 'stats' && (
+        <View style={{ flex: 1, minHeight: 0, gap: 10 }}>
+          <CutPanel>
+            <View style={{ padding: '12px 14px', gap: 8 }}>
+              <SectionLabel index="XP" title="HERO EXP" code={`TOTAL ${state.totalExp}`} right={<Text style={{ fontFamily: mono, fontSize: 11, color: theme.primary }}>{level.xp} / {level.next}</Text>} accent={theme.primary} />
+              <ProgressBar value={level.xp / level.next} />
+            </View>
+          </CutPanel>
+          <CutPanel style={{ flex: 1, minHeight: 0 }}>
+            <View style={{ padding: '8px 14px', flex: 1, minHeight: 0, overflow: 'auto' }}>
+              <SectionLabel index="A" title="英雄屬性" code="ATTRIBUTES" accent={theme.primary} />
+              <DataRow label="力量 POWER" value={`LV.${state.attributes.power} · STR ${24 + state.attributes.power * 2}`} />
+              <DataRow label="敏捷 AGILITY" value={`LV.${state.attributes.agility} · AGI ${22 + state.attributes.agility * 2}`} />
+              <DataRow label="體質 VITALITY" value={`LV.${state.attributes.vitality} · VIT ${24 + state.attributes.vitality * 2}`} />
+              <DataRow label="紀律 DISCIPLINE" value={`${state.discipline} / ${maxDiscipline(level.level, state.attributes.vitality)}`} />
+              <DataRow label="連勝 / 最佳" value={`${state.streak} / ${state.bestStreak} 天`} />
+              <DataRow label="HERO SP" value={String(state.sp)} />
+              <Text style={{ color: '#8b8b98', fontSize: 10, lineHeight: '16px', marginTop: 6 }}>力量、敏捷、體質是遊戲屬性，不代表真實身體能力。升級請到 BOSS 頁面使用 HERO SP。</Text>
+            </View>
+          </CutPanel>
         </View>
+      )}
 
-        <Panel>
-          <View style={styles.levelRow}>
-            <Text style={styles.sectionCode}>HERO EXP</Text>
-            <Text style={[styles.codeValue, { color: theme.primary }]}>{level.xp} / {level.next}</Text>
-          </View>
-          <ProgressBar value={level.xp / level.next} />
-          <View style={styles.miniStats}>
-            <View><Text style={styles.miniValue}>{state.totalExp}</Text><Text style={styles.muted}>總 EXP</Text></View>
-            <View><Text style={styles.miniValue}>{state.streak}</Text><Text style={styles.muted}>連勝</Text></View>
-            <View><Text style={styles.miniValue}>{state.bestStreak}</Text><Text style={styles.muted}>最佳連勝</Text></View>
-            <View><Text style={[styles.miniValue, { color: COLORS.gold }]}>{state.sp}</Text><Text style={styles.muted}>HERO SP</Text></View>
-          </View>
-        </Panel>
-
-        <SectionLabel title="英雄屬性" />
-        <Panel>
-          <DataRow label="力量 POWER" value={`LV.${state.attributes.power} · STR ${24 + state.attributes.power * 2}`} />
-          <DataRow label="敏捷 AGILITY" value={`LV.${state.attributes.agility} · AGI ${22 + state.attributes.agility * 2}`} />
-          <DataRow label="體質 VITALITY" value={`LV.${state.attributes.vitality} · VIT ${24 + state.attributes.vitality * 2}`} />
-          <DataRow label="紀律 DISCIPLINE" value={`${state.discipline} / ${maxDiscipline(level.level, state.attributes.vitality)}`} />
-          <DataRow label="英雄目標契合度" value={`${matchScore(userProfile, state.heroId)}%`} />
-          <Text style={styles.muted}>力量、敏捷、體質是遊戲屬性，不代表真實身體能力。升級請到 BOSS 頁面使用 HERO SP。</Text>
-        </Panel>
-
-        <SectionLabel title="你的身形與戰衣參考" />
-        <Text style={styles.muted}>{hero.bodyRef}</Text>
-        <Text style={styles.costumeText}>{hero.costume}</Text>
-        <View style={styles.heroGrid}>
-          {HEROES.map((item) => (
-            <Pressable
-              key={item.id}
-              accessibilityRole="button"
-              accessibilityLabel={`選擇${item.name}目標`}
-              onPress={() => { tapFeedback(); setCandidate(item.id); }}
-              style={({ pressed }: { pressed: boolean }) => [styles.heroOption, { borderColor: state.heroId === item.id ? item.theme.primary : COLORS.line, opacity: pressed ? 0.7 : 1 }]}
-            >
-              <View style={styles.optionImage}><HeroImage heroId={item.id} /></View>
-              <View style={{ flex: 1 }}>
-                <Text style={styles.optionName}>{item.name}</Text>
-                <Text style={styles.muted}>{item.region} · {item.physique}</Text>
-                <Text style={[styles.optionStyle, { color: item.theme.primary }]}>{item.styleLabel}</Text>
-                <Text style={[styles.optionMatch, { color: item.theme.primary }]}>{matchScore(userProfile, item.id)}% MATCH</Text>
-              </View>
-              {state.heroId === item.id && <CheckCircle2 size={21} color={item.theme.primary} />}
-            </Pressable>
-          ))}
+      {tab === 'vessel' && (
+        <View style={{ flex: 1, minHeight: 0 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: 6, overflow: 'auto', minHeight: 0, flex: 1, alignContent: 'start' }}>
+            {HEROES.map((item) => {
+              const isCurrent = state.heroId === item.id;
+              const isCand = candidate === item.id;
+              return (
+                <Pressable
+                  key={item.id}
+                  accessibilityRole="button"
+                  accessibilityLabel={`選擇${item.name}`}
+                  accessibilityState={{ selected: isCurrent }}
+                  onPress={() => { tapFeedback(); setCandidate(isCand ? null : item.id); }}
+                  style={{
+                    height: 92, padding: 4, alignItems: 'center', gap: 2, background: isCand ? `${item.theme.primary}22` : 'rgba(10,10,15,0.92)',
+                    borderWidth: 1, borderStyle: 'solid', borderLeftColor: isCand ? item.theme.primary : isCurrent ? `${item.theme.primary}88` : '#2c2c36', borderRightColor: isCand ? item.theme.primary : isCurrent ? `${item.theme.primary}88` : '#2c2c36', borderBottomColor: isCand ? item.theme.primary : isCurrent ? `${item.theme.primary}88` : '#2c2c36',
+                    borderTopWidth: 3, borderTopColor: item.theme.primary, clipPath: 'polygon(0 0, 100% 0, 100% calc(100% - 9px), calc(100% - 9px) 100%, 0 100%)',
+                  }}
+                >
+                  <View style={{ flex: 1, width: '100%', position: 'relative', minHeight: 0 }}>
+                    <HeroImage heroId={item.id} contained />
+                  </View>
+                  <Text numberOfLines={1} style={{ color: isCand ? item.theme.primary : COLORS.text, fontSize: 9, fontWeight: 800, maxWidth: '100%' }}>{item.name.replace(/型$/, '')}</Text>
+                  <Text style={{ fontFamily: mono, fontSize: 7, color: '#6b6b78' }}>{isCurrent ? '● CURRENT' : `${matchScore(userProfile, item.id)}%`}</Text>
+                </Pressable>
+              );
+            })}
+          </div>
+          <Text style={{ color: '#8b8b98', fontSize: 10, marginTop: 6, flexShrink: 0 }}>
+            {candidate ? `已選：${getHero(candidate).name} · ${getHero(candidate).physique}` : '點選化身以更換目標。更換需再次完成契約儀式，EXP、連勝及隊伍保留。'}
+          </Text>
         </View>
-        <Text style={styles.muted}>更換英雄需再次完成契約儀式。介面配色、目標與訓練會同步更新；進度保留。</Text>
+      )}
 
-        <SectionLabel title="身體座標 · 裝置本機保存" />
-        <Panel>
-          <DataRow label="身份呈現" value={genderLabel[state.profile.gender]} />
-          <DataRow label="年齡" value={`${state.profile.age} 歲`} />
-          <DataRow label="身高 / 體重" value={`${state.profile.heightCm} cm / ${state.profile.weightKg} kg`} />
-          <DataRow label="體脂參考" value={state.profile.bodyFat === undefined ? '未填寫' : `${state.profile.bodyFat}%`} />
-          <DataRow label="BMI 輕量參考" value={getBmi(state.profile).toFixed(1)} />
-          <DataRow label="經驗 / 器材" value={`${experienceLabel[state.profile.experience]} / ${equipmentLabel[state.profile.equipment]}`} />
-          <DataRow label="可用時間" value={`${state.profile.minutes} 分鐘 · ${state.profile.daysPerWeek} 天 / 週`} />
-          <DataRow label="傷患替代" value={state.profile.injuries.length ? state.profile.injuries.map((item) => injuryLabel[item]).join('、') : '目前無不適'} />
-          <Text style={styles.muted}>BMI 只作身高體重比參考，不是健康評分。我們不以低體脂、極端節食或超高強度作目標。需要調整身體數據，可重新轉生。</Text>
-        </Panel>
+      {tab === 'body' && (
+        <CutPanel style={{ flex: 1, minHeight: 0 }}>
+          <View style={{ padding: '8px 14px', flex: 1, minHeight: 0, overflow: 'auto' }}>
+            <SectionLabel index="B" title="身體座標" code="LOCAL ONLY · 本機保存" accent={theme.primary} />
+            <DataRow label="身份呈現" value={genderLabel[userProfile.gender]} />
+            <DataRow label="年齡" value={`${userProfile.age} 歲`} />
+            <DataRow label="身高 / 體重" value={`${userProfile.heightCm} cm / ${userProfile.weightKg} kg`} />
+            <DataRow label="體脂參考" value={userProfile.bodyFat === undefined ? '未填寫' : `${userProfile.bodyFat}%`} />
+            <DataRow label="BMI 輕量參考" value={getBmi(userProfile).toFixed(1)} />
+            <DataRow label="經驗 / 器材" value={`${experienceLabel[userProfile.experience]} / ${equipmentLabel[userProfile.equipment]}`} />
+            <DataRow label="可用時間" value={`${userProfile.minutes} 分鐘 · ${userProfile.daysPerWeek} 天 / 週`} />
+            <DataRow label="傷患替代" value={userProfile.injuries.length ? userProfile.injuries.map((item) => injuryLabel[item]).join('、') : '目前無不適'} />
+            <Text style={{ color: '#8b8b98', fontSize: 10, lineHeight: '16px', marginTop: 8 }}>BMI 只作身高體重比參考，不是健康評分。身體數據只留在本機；隊伍只共享遊戲暱稱與進度。</Text>
+          </View>
+        </CutPanel>
+      )}
 
-        <SectionLabel title="動作圖鑑 · 教學與安全" />
-        <Text style={styles.muted}>先看動作細節、常見錯誤與替代版本，再開始今天的訓練。</Text>
-        <View style={styles.tutorialGrid}>
+      {tab === 'codex' && (
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gridTemplateRows: 'repeat(3, 1fr)', gap: 6, flex: 1, minHeight: 0 }}>
           {TUTORIALS.map((tutorial) => (
-            <Pressable key={tutorial.id} accessibilityRole="button" accessibilityLabel={`查看${tutorial.name}教學`} onPress={() => navigate(`/tutorial/${tutorial.id}`)} style={styles.tutorial}>
-              <View style={{ flex: 1 }}>
-                <Text style={styles.tutorialCode}>{tutorial.code}</Text>
-                <Text style={styles.tutorialName}>{tutorial.name}</Text>
-                <Text style={styles.muted}>{tutorial.target}</Text>
+            <Pressable key={tutorial.id} accessibilityRole="button" accessibilityLabel={`查看${tutorial.name}教學`} onPress={() => navigate(`/tutorial/${tutorial.id}`)}
+              style={{ position: 'relative', minHeight: 0, border: '1px solid #2c2c36', background: '#0a0a0f', overflow: 'hidden', clipPath: 'polygon(0 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%)' }}>
+              <Image source={tutorial.image} style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' }} contentFit="cover" />
+              <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg, transparent 30%, rgba(6,6,10,0.92))' }} />
+              <span className="sh-corner-label" style={{ left: 6, top: 5, color: theme.primary }}>{tutorial.code}</span>
+              <ArrowUpRight size={12} color={theme.primary} style={{ position: 'absolute', right: 6, top: 5 }} />
+              <View style={{ position: 'absolute', left: 7, right: 6, bottom: 6, gap: 1 }}>
+                <Text style={{ color: COLORS.text, fontSize: 11, fontWeight: 800 }}>{tutorial.name}</Text>
+                <Text numberOfLines={1} style={{ color: '#8b8b98', fontSize: 8 }}>{tutorial.target}</Text>
               </View>
-              <ArrowUpRight size={19} color={theme.primary} />
             </Pressable>
           ))}
-        </View>
+        </div>
+      )}
 
-        <SectionLabel title="成長實驗室 · 測試模式" />
-        <Panel>
-          <Text style={styles.safetyHeading}>模擬任務失敗</Text>
-          <Text style={styles.muted}>立即測試「紅光警告 → EXP −20 → 連勝中斷 → 紀律 HP −15」。完成今日打卡後，會改用昨日示範結算，保留今天的訓練獎勵。</Text>
-          <PrimaryButton title={failureTestLabel} secondary onPress={() => setFailureOpen(true)} style={{ marginTop: 16, borderColor: COLORS.danger }} />
-          <GhostButton title="重置示範進度 · 重新轉生" onPress={() => setResetOpen(true)} style={{ marginTop: 12 }} />
-          <Text style={styles.muted}>重置會清除個人等級、訓練與屬性；已加入的隊伍資料保留，可到隊伍頁退出。</Text>
-        </Panel>
-
-        <SectionLabel title="包容與安全" />
-        <Text style={styles.muted}>無論男性、女性或非二元，都可以選擇任意英雄、屬性與身形目標。我們不把英雄分成「男生的角色」或「女生的角色」。所有訓練都應以你的身體條件為準；懷孕、康復期或慢性病等情況，請先諮詢專業人員。</Text>
-
-        <View style={styles.about}>
-          <Text style={styles.kicker}>SOLO / HERO · YOUR OWN HEROIC STORY</Text>
-          <Text style={styles.muted}>英雄戰衣參考歐美與日式經典類型，以原創徽記、服裝剪裁及雙語誓言建立獨立角色。不直接複製既有英雄、品牌、武器或官方台詞。身體數據不上傳，隊伍只共享遊戲暱稱與進度。</Text>
-          <Text style={styles.muted}>動態效果會遵循裝置的「減少動態」設定；契約頁也提供輕觸締約的無障礙選項。</Text>
-          <Text style={styles.muted}>VERSION 1.1 · WEB BUILD · GUEST PLAYER PROFILE</Text>
-        </View>
-      </ScrollView>
+      {tab === 'system' && (
+        <CutPanel style={{ flex: 1, minHeight: 0 }}>
+          <View style={{ padding: '8px 14px', flex: 1, minHeight: 0, overflow: 'auto' }}>
+            <SectionLabel index="S" title="成長實驗室" code="TEST MODE" accent={theme.primary} />
+            <Text style={{ color: '#9a9aa8', fontSize: 11, lineHeight: '18px' }}>「{failureTestLabel}」會立即測試紅光警告 → EXP −20 → 連勝中斷 → 紀律 HP −15。完成今日打卡後，會改用昨日示範結算，保留今天的訓練獎勵。</Text>
+            <Text style={{ color: '#9a9aa8', fontSize: 11, lineHeight: '18px', marginTop: 8 }}>「重置示範進度」會清除個人等級、訓練與屬性；已加入的隊伍資料保留，可到隊伍頁退出。</Text>
+            <SectionLabel index="I" title="包容與安全" code="INCLUSION" accent={theme.primary} />
+            <Text style={{ color: '#9a9aa8', fontSize: 11, lineHeight: '18px' }}>任何性別都可以選擇任意英雄、屬性與身形目標。所有訓練以你的身體條件為準；懷孕、康復期或慢性病等情況，請先諮詢專業人員。</Text>
+            <Text style={{ color: '#6b6b78', fontFamily: mono, fontSize: 8, letterSpacing: 1, marginTop: 12 }}>SOLO / HERO · VERSION 1.2 · WEB BUILD · GUEST PLAYER PROFILE</Text>
+            <Text style={{ color: '#6b6b78', fontSize: 9, lineHeight: '15px', marginTop: 6 }}>英雄化身只作訓練靈感；角色名稱與形象屬其各自權利人，非任何官方授權。動態效果會遵循裝置的「減少動態」設定。</Text>
+          </View>
+        </CutPanel>
+      )}
 
       {modal(nameOpen, () => setNameOpen(false), (
         <>
-          <Text style={styles.modalTitle}>更新英雄代號</Text>
-          <Text style={styles.muted}>隊友會看到這個暱稱，不包含真實姓名或健康資料。</Text>
-          <TextInput value={name} onChangeText={setName} maxLength={20} placeholder="無名英雄" placeholderTextColor="#687B92" selectionColor={theme.primary} style={[styles.input, { borderColor: theme.primary }]} />
-          <View style={styles.modalActions}>
+          <Text style={{ color: '#8b8b98', fontFamily: mono, fontSize: 9, letterSpacing: 2 }}>UPDATE CALLSIGN</Text>
+          <Text style={{ color: COLORS.text, fontSize: 22, fontWeight: 900 }}>更新英雄代號</Text>
+          <Text style={{ color: '#9a9aa8', fontSize: 12 }}>隊友會看到這個暱稱，不包含真實姓名或健康資料。</Text>
+          <TextInput value={name} onChangeText={setName} maxLength={20} placeholder="無名英雄" placeholderTextColor="#5d5d6c" selectionColor={theme.primary}
+            style={{ color: COLORS.text, font: `700 18px/1.3 ${mono}`, minHeight: 52, borderBottom: `1px solid ${theme.primary}` }} />
+          <View style={{ flexDirection: 'row', gap: 10, marginTop: 16 }}>
             <PrimaryButton title="取消" secondary onPress={() => setNameOpen(false)} style={{ flex: 1 }} />
             <PrimaryButton title="保存代號" onPress={saveName} style={{ flex: 1 }} />
           </View>
         </>
       ))}
 
-      {modal(!!candidate, () => setCandidate(null), candidate ? (
+      {modal(confirmHeroOpen && !!candidate, () => setConfirmHeroOpen(false), candidate ? (
         <>
-          <Text style={[styles.kicker, { color: getHero(candidate).theme.primary }]}>CHANGE YOUR VESSEL</Text>
-          <Text style={styles.modalTitle}>{getHero(candidate).name}</Text>
-          <Text style={styles.muted}>更換目標英雄會再次進行全螢幕契約儀式，並隨之更新介面主題與訓練重點。目前的 EXP、連勝及隊伍不變。</Text>
-          <View style={styles.modalActions}>
-            <PrimaryButton title="暫時不換" secondary onPress={() => setCandidate(null)} style={{ flex: 1 }} />
+          <Text style={{ color: getHero(candidate).theme.primary, fontFamily: mono, fontSize: 9, letterSpacing: 2 }}>CHANGE YOUR AVATAR</Text>
+          <Text style={{ color: COLORS.text, fontSize: 22, fontWeight: 900 }}>{getHero(candidate).name}</Text>
+          <Text style={{ color: '#9a9aa8', fontSize: 12, lineHeight: '19px' }}>更換目標化身會再次進行契約儀式，並更新介面主題與訓練重點。目前的 EXP、連勝及隊伍不變。</Text>
+          <View style={{ flexDirection: 'row', gap: 10, marginTop: 16 }}>
+            <PrimaryButton title="暫時不換" secondary onPress={() => setConfirmHeroOpen(false)} style={{ flex: 1 }} />
             <PrimaryButton title="重新締約" onPress={changeHero} style={{ flex: 1 }} />
           </View>
         </>
-      ) : null)}
+      ) : null, candidate ? getHero(candidate).theme.primary : undefined)}
 
       {modal(failureOpen, () => setFailureOpen(false), (
         <>
-          <Text style={[styles.kicker, { color: COLORS.danger }]}>CONTRACT INTERRUPTED</Text>
-          <Text style={styles.modalTitle}>確認模擬失敗結算？</Text>
-          <Text style={styles.muted}>{failureCopy}</Text>
-          <View style={styles.modalActions}>
+          <Text style={{ color: COLORS.danger, fontFamily: mono, fontSize: 9, letterSpacing: 2 }}>CONTRACT INTERRUPTED</Text>
+          <Text style={{ color: COLORS.text, fontSize: 22, fontWeight: 900 }}>確認模擬失敗結算？</Text>
+          <Text style={{ color: '#9a9aa8', fontSize: 12, lineHeight: '19px' }}>{failureCopy}</Text>
+          <View style={{ flexDirection: 'row', gap: 10, marginTop: 16 }}>
             <PrimaryButton title="取消" secondary onPress={() => setFailureOpen(false)} style={{ flex: 1 }} />
             <PrimaryButton title="確認測試" onPress={confirmFailure} style={{ flex: 1 }} />
           </View>
         </>
-      ), '#FF6A7566')}
+      ), '#FF6A7599')}
 
       {modal(resetOpen, () => setResetOpen(false), (
         <>
-          <Text style={styles.modalTitle}>重新轉生？</Text>
-          <Text style={styles.muted}>將清除你的身體資料、等級、EXP、SP、連勝、屬性及 BOSS 輸出。隊伍身份會保留，建議先到隊伍頁退出。此操作不可復原。</Text>
-          <View style={styles.modalActions}>
+          <Text style={{ color: COLORS.text, fontSize: 22, fontWeight: 900 }}>重新轉生？</Text>
+          <Text style={{ color: '#9a9aa8', fontSize: 12, lineHeight: '19px' }}>將清除你的身體資料、等級、EXP、SP、連勝、屬性及 BOSS 輸出。隊伍身份會保留，建議先到隊伍頁退出。此操作不可復原。</Text>
+          <View style={{ flexDirection: 'row', gap: 10, marginTop: 16 }}>
             <PrimaryButton title="保留現在的我" secondary onPress={() => setResetOpen(false)} style={{ flex: 1 }} />
             <PrimaryButton title="重新開始" onPress={confirmReset} style={{ flex: 1 }} />
           </View>
         </>
       ))}
-    </PageShell>
+    </PageFrame>
   );
 }
-
-const styles = {
-  content: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 40 },
-  topbar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 },
-  kicker: { color: COLORS.muted, fontFamily: mono, fontSize: 9, letterSpacing: 1.5 },
-  heroStage: { position: 'relative', height: 246, borderRadius: 24, overflow: 'hidden', borderWidth: 1, borderStyle: 'solid', borderColor: COLORS.line, backgroundColor: '#0B1727', marginBottom: 20 },
-  heroOverlay: { position: 'absolute', bottom: 18, left: 18, right: 18, gap: 8 },
-  heroName: { color: COLORS.text, fontSize: 27, fontWeight: 900, marginTop: 8 },
-  heroStyle: { fontSize: 10, lineHeight: '15px', fontWeight: 700 },
-  muted: { color: COLORS.muted, fontSize: 11, lineHeight: '19px', marginTop: 6 },
-  costumeText: { color: COLORS.text, fontSize: 12, lineHeight: '20px', borderTopWidth: 1, borderTopStyle: 'solid', marginTop: 14, paddingTop: 14 },
-  identityRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20, gap: 10 },
-  playerName: { color: COLORS.text, fontSize: 22, fontWeight: 800 },
-  levelRow: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 9 },
-  sectionCode: { color: COLORS.muted, fontFamily: mono, fontSize: 9 },
-  codeValue: { fontFamily: mono, fontSize: 11 },
-  miniStats: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 18, paddingTop: 14, borderTopWidth: 1, borderTopStyle: 'solid', borderTopColor: COLORS.line },
-  miniValue: { color: COLORS.text, fontFamily: mono, fontSize: 20, fontWeight: 700 },
-  heroGrid: { gap: 9, marginVertical: 12 },
-  heroOption: { flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: 16, borderWidth: 1, borderStyle: 'solid', paddingRight: 14, backgroundColor: '#0B1727', overflow: 'hidden' },
-  optionImage: { width: 68, height: 100, position: 'relative' },
-  optionName: { color: COLORS.text, fontWeight: 800, fontSize: 14 },
-  optionStyle: { fontSize: 9, lineHeight: '15px', marginTop: 4 },
-  optionMatch: { fontFamily: mono, fontSize: 8, marginTop: 6 },
-  tutorialGrid: { gap: 8, marginTop: 12 },
-  tutorial: { flexDirection: 'row', alignItems: 'center', gap: 12, borderBottomWidth: 1, borderBottomStyle: 'solid', borderBottomColor: COLORS.line, paddingVertical: 13 },
-  tutorialCode: { color: COLORS.muted, fontFamily: mono, fontSize: 8, letterSpacing: 1 },
-  tutorialName: { color: COLORS.text, fontWeight: 700, fontSize: 13, marginTop: 5 },
-  safetyHeading: { color: COLORS.text, fontWeight: 800, fontSize: 14 },
-  about: { marginTop: 24, gap: 10, paddingTop: 20, borderTopWidth: 1, borderTopStyle: 'solid', borderTopColor: COLORS.line },
-  backdrop: { position: 'absolute', inset: 0, backgroundColor: '#000000D9', display: 'flex', justifyContent: 'center', padding: 26, zIndex: 50 },
-  modal: { backgroundColor: '#0B1727', borderWidth: 1, borderStyle: 'solid', borderColor: COLORS.line, borderRadius: 22, padding: 22 },
-  modalTitle: { color: COLORS.text, fontSize: 22, fontWeight: 800, marginTop: 10 },
-  input: { color: COLORS.text, fontSize: 17, borderBottomWidth: 1, borderBottomStyle: 'solid', minHeight: 55, marginVertical: 18 },
-  modalActions: { flexDirection: 'row', gap: 10, marginTop: 22 },
-} as Record<string, StyleInput>;
