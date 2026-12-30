@@ -10,6 +10,10 @@ import "./index.css";
 
 const queryClient = new QueryClient();
 
+// The single-file build is opened from disk without a server; team API failures are
+// expected there and are surfaced in the UI, so they are not logged as console errors.
+const offlineFile = typeof window !== 'undefined' && window.location.protocol === 'file:';
+
 const redirectToLoginIfUnauthorized = (error: unknown) => {
   if (!(error instanceof TRPCClientError)) return;
   if (typeof window === "undefined") return;
@@ -26,7 +30,7 @@ queryClient.getQueryCache().subscribe(event => {
   if (event.type === "updated" && event.action.type === "error") {
     const error = event.query.state.error;
     redirectToLoginIfUnauthorized(error);
-    console.error("[API Query Error]", error);
+    if (!offlineFile) console.error("[API Query Error]", error);
   }
 });
 
@@ -34,7 +38,7 @@ queryClient.getMutationCache().subscribe(event => {
   if (event.type === "updated" && event.action.type === "error") {
     const error = event.mutation.state.error;
     redirectToLoginIfUnauthorized(error);
-    console.error("[API Mutation Error]", error);
+    if (!offlineFile) console.error("[API Mutation Error]", error);
   }
 });
 

@@ -1,6 +1,8 @@
 import React, { lazy, Suspense, useEffect } from 'react';
 import { Crown, LayoutDashboard, Swords, Users } from 'lucide-react';
-import { Redirect, Route, Switch, useLocation } from 'wouter';
+import { Redirect, Route, Router as WouterRouter, Switch, useLocation } from 'wouter';
+import { useBrowserLocation } from 'wouter/use-browser-location';
+import { useHashLocation } from 'wouter/use-hash-location';
 import ErrorBoundary from './components/ErrorBoundary';
 import { PlayerProvider, usePlayer } from './game/player-provider';
 import { useTheme } from './game/ui';
@@ -17,6 +19,11 @@ const Profile = lazy(() => import('./pages/Profile'));
 const Tutorial = lazy(() => import('./pages/Tutorial'));
 
 const TAB_ROUTES = ['/', '/training', '/boss', '/team'];
+
+// When the single-file build is opened straight from disk (file://), the browser
+// blocks history.pushState from changing the path, so fall back to hash routing.
+const useAppLocation = typeof window !== 'undefined' && window.location.protocol === 'file:' ? useHashLocation : useBrowserLocation;
+
 const TITLES: Record<string, string> = {
   '/': '獨自成英雄 · 主基地',
   '/training': '今日訓練契約 · 獨自成英雄',
@@ -107,11 +114,13 @@ function Router() {
 export default function App() {
   return (
     <ErrorBoundary>
-      <PlayerProvider>
-        <div className="sh-app">
-          <Router />
-        </div>
-      </PlayerProvider>
+      <WouterRouter hook={useAppLocation}>
+        <PlayerProvider>
+          <div className="sh-app">
+            <Router />
+          </div>
+        </PlayerProvider>
+      </WouterRouter>
     </ErrorBoundary>
   );
 }
