@@ -1,7 +1,8 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import { Footprints, ShieldCheck, Sword } from 'lucide-react';
-import { AlertStrip, CutPanel, MAGENTA, PageFrame, PrimaryButton, ProgressBar, SectionLabel, Tag, successFeedback, tapFeedback, useTheme } from '@/game/ui';
+import { AlertStrip, CutPanel, MAGENTA, PageFrame, PrimaryButton, ProgressBar, SectionLabel, Tag, successFeedback, tapFeedback, useReducedMotion, useTheme } from '@/game/ui';
 import { Pressable, Text, View } from '@/game/primitives';
+import BossSpriteStage, { type BossVisualState } from '@/game/BossSpriteStage';
 import { getBossAttackPower, upgradeCost } from '@shared/game/engine';
 import { COLORS } from '@shared/game/heroes';
 import { usePlayer } from '@/game/player-provider';
@@ -10,24 +11,6 @@ import type { Attributes } from '@shared/game/types';
 const mono = '"SF Mono", ui-monospace, Menlo, monospace';
 const BOSS_RED = '#FF6A75';
 const BOSS_PINK = '#FF9DAD';
-const BOSS_REFERENCE = '/images/boss-reference.jpeg';
-
-type BossVisualState = 'idle' | 'impact' | 'shatter';
-
-function BossVisual({ state, damage, attackKey }: { state: BossVisualState; damage: number; attackKey: number }) {
-  return (
-    <div className={`sh-boss-stage sh-boss-state-${state}`} data-state={state} aria-label="BOSS reference animation">
-      <div className="sh-boss-orbit sh-boss-orbit-a" />
-      <div className="sh-boss-orbit sh-boss-orbit-b" />
-      <div className="sh-boss-art" style={{ backgroundImage: `url(${BOSS_REFERENCE})` }} />
-      <div className="sh-boss-scan" />
-      <div className="sh-boss-crosshair" aria-hidden="true"><i /><i /></div>
-      <span className="sh-boss-readout">FRAME // {state.toUpperCase()}</span>
-      {state === 'impact' && <span className="sh-boss-damage" key={attackKey}>−{damage} DMG</span>}
-      {state === 'shatter' && <span className="sh-boss-cleared-stamp">TARGET DOWN</span>}
-    </div>
-  );
-}
 
 const statDefs: { key: keyof Attributes; label: string; code: string; Icon: typeof Sword; desc: string }[] = [
   { key: 'power', label: '力量', code: 'POW', Icon: Sword, desc: '+3 DMG' },
@@ -38,6 +21,7 @@ const statDefs: { key: keyof Attributes; label: string; code: string; Icon: type
 export default function Boss() {
   const { state, boss, claimBoss, upgradeStat } = usePlayer();
   const theme = useTheme();
+  const reducedMotion = useReducedMotion();
   const damage = state.bossDamage[boss.month] ?? 0;
   const remaining = Math.max(0, boss.maxHp - damage);
   const result = state.checkins[state.taskDay];
@@ -47,12 +31,7 @@ export default function Boss() {
   const streakBonus = Math.min(12, state.streak * 2);
   const [impacting, setImpacting] = useState(false);
   const [attackKey, setAttackKey] = useState(0);
-
-  useEffect(() => {
-    if (!impacting) return undefined;
-    const timeout = window.setTimeout(() => setImpacting(false), 1100);
-    return () => window.clearTimeout(timeout);
-  }, [impacting]);
+  const finishAttack = useCallback(() => setImpacting(false), []);
 
   const releaseAttack = () => {
     if (!result || claimed) return;
@@ -95,7 +74,7 @@ export default function Boss() {
           <span className="sh-corner-label" style={{ left: 10, top: 8, color: BOSS_PINK }}>TARGET // {boss.code}</span>
           <span className="sh-corner-label sh-blink" style={{ right: 10, top: 8, color: defeated ? '#72F1C0' : BOSS_RED }}>{defeated ? '● CLEARED' : '● ENGAGED'}</span>
           <View style={{ flexShrink: 1, minHeight: 0, width: '100%', alignItems: 'center', justifyContent: 'center' }}>
-            <BossVisual state={visualState} damage={result?.bossDamage ?? attack} attackKey={attackKey} />
+            <BossSpriteStage state={visualState} damage={result?.bossDamage ?? attack} attackKey={attackKey} reducedMotion={reducedMotion} onAttackComplete={finishAttack} />
           </View>
           <View style={{ alignItems: 'center', gap: 4, marginTop: 6 }}>
             <Text style={{ color: COLORS.text, fontSize: 24, fontWeight: 900, letterSpacing: 2, textAlign: 'center' }}>{boss.name}</Text>

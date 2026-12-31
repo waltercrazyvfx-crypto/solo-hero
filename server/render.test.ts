@@ -53,7 +53,13 @@ describe('game screens render on the web', () => {
     const html = render(createElement(Boss), onboarded);
     expect(html).toContain('英雄進化');
     expect(html).toContain('BOSS HP');
-    expect(html).toContain('boss-reference.jpeg');
+    expect(html).toContain('boss-idle-reference.webp');
+    expect(html).toContain('<canvas');
+    expect(html).toContain('aria-label="BOSS 角色動畫"');
+    expect(html).toContain('RIG // ');
+    expect(html).toContain('IDLE');
+    expect(html).not.toContain('sh-boss-art');
+    expect(html).not.toContain('background-position');
     expect(html).toContain('data-state="idle"');
   });
 
