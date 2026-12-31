@@ -20,9 +20,9 @@ type Member = { guestId: string; name: string; heroId: string; level: number; st
 function MemberCell({ member }: { member: Member }) {
   const hero = getHero(member.heroId);
   return (
-    <View style={{ flex: 1, minWidth: 0, alignItems: 'center', gap: 4, paddingVertical: 8 }}>
-      <View style={{ width: 46, height: 46, position: 'relative', border: `1px solid ${hero.theme.primary}88`, background: `${hero.theme.soft}`, clipPath: 'polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px)' }}>
-        <Image source={getHeroImage(hero.id)} style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' }} contentFit="contain" />
+    <View className="sh-member-cell" style={{ ['--mc' as string]: hero.theme.primary, flex: 1, minWidth: 0, alignItems: 'center', gap: 4, paddingVertical: 8 }}>
+      <View style={{ width: 48, height: 48, position: 'relative', border: `1px solid ${hero.theme.primary}88`, background: `${hero.theme.soft}`, clipPath: 'polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px)' }}>
+        <Image source={getHeroImage(getHero(member.heroId).id)} style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' }} contentFit="contain" />
         {member.isLeader && <Crown size={12} color={COLORS.gold} style={{ position: 'absolute', right: -3, top: -5 }} />}
         <div style={{ position: 'absolute', right: -3, bottom: -3, width: 9, height: 9, background: member.todayDone ? COLORS.success : '#4a4a58', boxShadow: member.todayDone ? `0 0 8px ${COLORS.success}` : 'none' }} />
       </View>
@@ -186,10 +186,10 @@ export default function Team() {
       {messageEl}
       {guild ? (
         <>
-          <CutPanel line={`${theme.primary}66`} bracket={theme.primary} fill="rgba(12,12,17,0.94)">
+          <CutPanel className="sh-party-panel" line={`${theme.primary}99`} bracket={theme.primary} fill="rgba(12,17,25,0.94)">
             <View style={{ padding: '10px 14px 12px', gap: 6 }}>
               <SectionLabel index="ID" title={guild.name} code="INVITE CODE" right={<Tag label={`${guild.members.length} / 8`} active />} accent={theme.primary} />
-              <Text selectable style={{ fontFamily: mono, fontSize: 38, fontWeight: 800, letterSpacing: 8, color: theme.primary, textAlign: 'center', textShadow: `0 0 20px ${theme.glow}` }}>{guild.code}</Text>
+              <Text selectable className="sh-invite-grid" style={{ fontFamily: mono, color: theme.primary }}>{[...guild.code].map((char, index) => <span key={`${char}-${index}`} className="sh-invite-digit">{char}</span>)}</Text>
               <View style={{ flexDirection: 'row', gap: 6, alignItems: 'center' }}>
                 <Link2 size={14} color={guild.members.length >= 2 ? COLORS.success : '#8b8b98'} />
                 <Text style={{ color: guild.members.length >= 2 ? COLORS.success : '#9a9aa8', fontSize: 11, flex: 1 }}>
@@ -206,12 +206,12 @@ export default function Team() {
           <View style={{ flex: 1, minHeight: 0 }}>
             <SectionLabel index="R" title="今日隊伍名單" code="LIVE ROSTER"
               right={<Pressable accessibilityLabel="同步隊伍" onPress={() => void syncNow()} style={{ padding: 4 }}><RefreshCw size={15} color={theme.primary} style={{ animation: syncBusy ? 'sh-spin 1s linear infinite' : undefined }} /></Pressable>} accent={theme.primary} />
-            <CutPanel style={{ flex: 1, marginTop: 6, minHeight: 0 }} line="rgba(64,64,78,0.9)">
+            <CutPanel className="sh-party-roster" style={{ flex: 1, marginTop: 6, minHeight: 0 }} line={`${theme.primary}44`}>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', rowGap: 4, columnGap: 2, padding: 6, flex: 1, minHeight: 0 }}>
                 {Array.from({ length: 8 }).map((_, i) => {
                   const member = [...guild.members].sort((a, b) => Number(b.isMe) - Number(a.isMe) || Number(b.isLeader) - Number(a.isLeader))[i];
                   return member ? <MemberCell key={member.guestId} member={member} /> : (
-                    <View key={`empty-${i}`} style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 4 }}>
+                    <View className="sh-empty-slot" key={`empty-${i}`} style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 4 }}>
                       <View style={{ width: 46, height: 46, border: '1px dashed #3a3a46', alignItems: 'center', justifyContent: 'center' }}>
                         <Text style={{ color: '#4a4a58', fontFamily: mono, fontSize: 16 }}>+</Text>
                       </View>
@@ -226,7 +226,7 @@ export default function Team() {
       ) : (
         <>
           <SegControl value={mode} options={[{ value: 'create', label: '創立隊伍' }, { value: 'join', label: '輸入邀請碼' }]} onChange={setMode} accent={theme.primary} />
-          <CutPanel style={{ flex: 1, minHeight: 0 }} bracket="#5d5d6c">
+          <CutPanel className="sh-party-link-panel" style={{ flex: 1, minHeight: 0 }} bracket={theme.primary}>
             {mode === 'create' ? (
               <View style={{ padding: '14px 16px', gap: 8 }}>
                 <SectionLabel index="01" title="隊伍名稱" code="PARTY NAME" accent={theme.primary} />
@@ -239,13 +239,13 @@ export default function Team() {
                   </Pressable>
                 </View>
                 <TextInput value={code} onChangeText={(text) => setCode(text.toUpperCase().replace(/[^A-Z2-9]/g, '').slice(0, 6))} maxLength={6} autoCapitalize="characters" selectionColor={theme.primary}
-                  style={{ color: theme.primary, font: `800 34px/1.1 ${mono}`, letterSpacing: 10, minHeight: 56, borderBottom: `1px solid ${theme.primary}66` }} />
+                  style={{ color: theme.primary, font: `800 34px/1.1 ${mono}`, letterSpacing: 10, minHeight: 56, borderBottom: `1px solid ${theme.primary}66`, textShadow: `0 0 18px ${theme.glow}` }} />
                 <Text style={{ color: '#8b8b98', fontSize: 10, lineHeight: '16px', marginTop: 10 }}>2–8 人隊伍。分享邀請碼，二人以上完成打卡可獲 EXP +20%。</Text>
                 <View style={{ marginTop: 18, gap: 6 }}>
                   <Text style={{ fontFamily: mono, fontSize: 9, color: '#5d5d6c', letterSpacing: 2 }}>PARTY SLOTS · 0 / 8</Text>
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 6 }}>
                     {Array.from({ length: 8 }).map((_, i) => (
-                      <div key={i} style={{ aspectRatio: '1 / 1', border: '1px dashed #34343f', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: mono, fontSize: 10, color: '#4a4a58' }}>
+                      <div key={i} className={i === 0 ? 'sh-slot-cell occupied' : 'sh-slot-cell'} style={{ ['--slot' as string]: theme.primary, aspectRatio: '1 / 1', border: '1px dashed #34343f', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: mono, fontSize: 10, color: '#4a4a58' }}>
                         {i === 0 ? 'YOU' : String(i + 1).padStart(2, '0')}
                       </div>
                     ))}

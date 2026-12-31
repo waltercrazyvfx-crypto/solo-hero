@@ -593,3 +593,205 @@ img { display: block; }
   .sh-transfer-status { gap: 4px; letter-spacing: .8px; }
   .sh-dock::after { display: none; }
 }
+
+/* ===== COMMAND OVERRIDE: flat EVA-style graphic geometry, not rounded glass cards ===== */
+.sh-app { background: #05070c; }
+.sh-page-shell { overflow: hidden; isolation: isolate; }
+.sh-eva-slab { position: absolute; pointer-events: none; }
+.sh-eva-slab-a { right: -32%; top: -13%; width: 94%; height: 38%; background: var(--sh-hero, #7af5ff); clip-path: polygon(30% 0, 100% 0, 100% 100%, 0 100%, 18% 0); opacity: .1; transform: rotate(-22deg); }
+.sh-eva-slab-b { left: -18%; top: 36%; width: 120%; height: 2px; background: linear-gradient(90deg, transparent, #ff2e8844 20%, var(--sh-hero, #7af5ff) 48%, transparent 80%); opacity: .6; transform: rotate(-18deg); }
+.sh-eva-slab-c { right: 9px; top: 44%; width: 3px; height: 34%; background: repeating-linear-gradient(180deg, var(--sh-hero, #7af5ff) 0 8px, transparent 8px 14px); opacity: .22; }
+.sh-eva-halftone { position: absolute; inset: 0; background-image: radial-gradient(circle, rgba(255,255,255,.22) .65px, transparent 1px); background-size: 6px 6px; opacity: .055; mask-image: linear-gradient(180deg, transparent, #000 35% 75%, transparent); }
+.sh-eva-grid { left: -50%; right: -50%; height: 40%; opacity: .6; }
+.sh-eva-vig { background: radial-gradient(ellipse at 45% 42%, transparent 32%, #030408bb 100%); }
+.sh-command-page { z-index: 1; }
+.sh-command-page::before { content: ''; position: absolute; left: 0; top: 34px; bottom: 96px; width: 2px; background: linear-gradient(180deg, var(--sh-hero), #ff2e8833 55%, transparent); pointer-events: none; }
+.sh-command-page::after { content: ''; position: absolute; right: 5px; top: 38px; width: 6px; height: 27px; background: #ffb627; clip-path: polygon(0 0, 100% 0, 100% 70%, 50% 100%, 0 70%); opacity: .75; pointer-events: none; }
+.sh-command-corners { position: absolute; inset: 38px 11px 95px; pointer-events: none; z-index: 0; }
+.sh-command-corners i { position: absolute; width: 13px; height: 13px; border-color: color-mix(in srgb, var(--sh-hero) 55%, transparent); border-style: solid; }
+.sh-command-corners i:nth-child(1) { left: 0; top: 0; border-width: 1px 0 0 1px; }
+.sh-command-corners i:nth-child(2) { right: 0; top: 0; border-width: 1px 1px 0 0; }
+.sh-command-corners i:nth-child(3) { left: 0; bottom: 0; border-width: 0 0 1px 1px; }
+.sh-command-corners i:nth-child(4) { right: 0; bottom: 0; border-width: 0 1px 1px 0; }
+
+.sh-hudbar { height: 32px; padding: 0 14px; font-size: 8px; letter-spacing: 1.5px; border-bottom: 1px solid #34343f88; background: linear-gradient(90deg, #06090f 0%, #06090fe8 65%, #06090f55 100%); }
+.sh-hudbar b { display: inline-flex; align-items: center; gap: 6px; font-size: 9px; letter-spacing: 1px; }
+.sh-hud-mark { width: 9px; height: 9px; background: var(--hud); clip-path: polygon(0 0, 100% 0, 100% 60%, 60% 100%, 0 100%); box-shadow: 0 0 9px var(--hud); }
+.sh-hud-page { padding: 4px 7px; border-left: 2px solid var(--hud); background: #ffffff0a; color: #e6ecf5; font-size: 8px; }
+.sh-hud-back { border: 0 !important; border-left: 2px solid #ffb627 !important; background: #ffffff08 !important; clip-path: polygon(0 0, 100% 0, 100% 100%, 4px 100%); }
+
+.sh-title-command { position: relative; min-height: 64px; padding: 0 14px 7px 16px; align-items: center; flex-shrink: 0; background: linear-gradient(90deg, #06090fe8, #06090fa6 66%, #06090f22); border-bottom: 1px solid #34343f66; overflow: visible; }
+.sh-title-command::before { content: ''; position: absolute; right: 0; top: 0; width: 33%; height: 100%; background: var(--ttl); clip-path: polygon(28% 0, 100% 0, 100% 100%, 0 100%); opacity: .055; pointer-events: none; }
+.sh-title-command::after { content: ''; position: absolute; left: 0; bottom: 0; width: 60%; height: 2px; background: linear-gradient(90deg, var(--ttl), #ff2e8844 55%, transparent); pointer-events: none; }
+.sh-title-command .sh-bigtile-bar { width: 8px; height: 39px; min-height: 39px; align-self: center; background: linear-gradient(180deg, var(--ttl), #ffffff 65%, var(--ttl)); clip-path: polygon(0 0, 100% 0, 100% 70%, 50% 100%, 0 70%); box-shadow: 0 0 18px var(--ttl); flex-shrink: 0; }
+.sh-title-content { position: relative; z-index: 2; min-width: 0; flex: 1; }
+.sh-title-bracket { position: absolute; right: 14px; top: -1px; width: 23px; height: 18px; pointer-events: none; border-top: 1px solid var(--ttl); border-right: 1px solid var(--ttl); opacity: .65; }
+.sh-title-bracket i { position: absolute; right: 3px; top: 3px; width: 8px; height: 1px; background: #ffb627; }
+.sh-title-bracket i:nth-child(2) { top: 6px; width: 4px; }
+.sh-title-command .sh-bigtile-text { font-size: 30px; line-height: 1.05; letter-spacing: .055em; transform: skewX(-6deg); display: inline-block; padding: 0 2px; font-weight: 900; text-shadow: 0 0 22px #000; }
+.sh-title-command .sh-bigtile-text::before { content: ''; position: absolute; left: -2px; top: 4px; width: calc(100% + 8px); height: 100%; background: var(--ttl); opacity: .09; clip-path: polygon(10% 0, 100% 0, 90% 100%, 0 100%); z-index: -1; }
+.sh-title-command .sh-bigtile-sub { margin-top: 5px; font-size: 8px; letter-spacing: 1.6px; color: #a3a9b8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 95%; }
+.sh-title-ghost { position: absolute; left: 22px; top: -6px; font-size: 66px; line-height: 1; font-weight: 900; letter-spacing: -.065em; white-space: nowrap; color: transparent; -webkit-text-stroke: 1px var(--ttl); opacity: .13; transform: skewX(-19deg); pointer-events: none; }
+.sh-vert { font-size: 9px; letter-spacing: .65em; opacity: .28; top: 50%; }
+
+.sh-command-body { padding: 0 12px; gap: 9px; }
+.sh-command-dock { margin-bottom: 80px; padding: 11px 14px 11px; background: linear-gradient(180deg, #080d16f5, #05070cfc); border-top: none; clip-path: polygon(0 0, calc(100% - 20px) 0, 100% 20px, 100% 100%, 18px 100%, 0 calc(100% - 18px)); box-shadow: 0 -14px 36px #0008; }
+.sh-command-dock::before { top: 0; left: 0; right: 0; height: 5px; background: repeating-linear-gradient(120deg, var(--dock-accent) 0 11px, transparent 11px 17px, #ffb627 17px 18px, transparent 18px 27px); opacity: .75; }
+.sh-command-dock::after { content: ''; position: absolute; left: 0; top: 0; width: 27px; height: 16px; background: var(--dock-accent); clip-path: polygon(0 0, 100% 0, 0 100%); }
+
+.sh-command-button { min-height: 50px; border-top: 1px solid #ffffff55 !important; border-right: 1px solid #00000044 !important; border-bottom: 2px solid #00000055 !important; clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 15px), calc(100% - 15px) 100%, 0 100%, 0 10px) !important; }
+.sh-command-button::after { width: 24%; background: linear-gradient(100deg, transparent, #ffffff4d, transparent); opacity: .8; }
+.sh-command-button:hover::after { left: 120%; }
+.sh-btn-rail { position: absolute; right: 10px; top: 8px; bottom: 8px; width: 1px; background: currentColor; opacity: .22; pointer-events: none; }
+.sh-command-button .sh-btn-rail::before { content: ''; position: absolute; left: -2px; top: 0; width: 5px; height: 7px; background: currentColor; }
+.sh-command-button > div { z-index: 1; }
+.sh-command-button span.sh-btn-rail { z-index: 2; }
+
+.sh-eva-surface { position: relative; }
+.sh-eva-surface::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 84px; background: linear-gradient(120deg, color-mix(in srgb, var(--sh-hero, #7af5ff) 12%, transparent), transparent 65%); pointer-events: none; }
+.sh-eva-surface::after { content: ''; position: absolute; right: 0; top: 0; width: 35px; height: 11px; background: var(--sh-hero, #7af5ff); clip-path: polygon(11px 0, 100% 0, 100% 100%, 0 100%); opacity: .6; pointer-events: none; }
+.sh-brackets i { width: 17px; height: 17px; }
+.sh-command-seg { gap: 2px; padding-bottom: 4px; border-bottom: 1px solid #34343f88; }
+.sh-command-seg button { min-height: 33px; font-size: 11px; font-weight: 800; letter-spacing: .06em; }
+.sh-command-seg button.on { box-shadow: inset 0 -4px 0 #00000044, 0 0 18px color-mix(in srgb, var(--seg) 25%, transparent); }
+.sh-command-seg button:not(.on) { background: linear-gradient(120deg, #ffffff05, #ffffff00); }
+.sh-meter { position: relative; border-top: 1px solid color-mix(in srgb, var(--meter) 40%, transparent); box-shadow: 0 0 16px color-mix(in srgb, var(--meter) 16%, transparent); }
+.sh-progress-fill { position: relative; }
+.sh-progress-fill::before { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, #ffffff80, transparent 65%); }
+.sh-telemetry-strip { grid-template-columns: 1.15fr .85fr 1.15fr; gap: 2px; position: relative; clip-path: polygon(8px 0, 100% 0, 100% 100%, 0 100%, 0 8px); background: #34343f99; border: 0; }
+.sh-telemetry-strip::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 2px; background: linear-gradient(90deg, var(--sh-hero), #ffb62755, transparent); }
+.sh-stat { padding: 8px 10px 7px; min-height: 48px; background: linear-gradient(135deg, #0c111b, #07090f); position: relative; }
+.sh-stat::after { content: ''; position: absolute; right: 0; top: 7px; bottom: 7px; width: 1px; background: linear-gradient(180deg, transparent, #ffffff22, transparent); }
+.sh-stat-k { font-size: 8px; letter-spacing: 1.35px; color: #b1b7c5; }
+.sh-stat-v { font-size: 21px; line-height: 1.15; text-shadow: 0 0 16px #000; }
+.sh-quick-tile { position: relative; min-height: 44px !important; clip-path: polygon(9px 0, 100% 0, 100% calc(100% - 9px), calc(100% - 9px) 100%, 0 100%, 0 9px); background: linear-gradient(110deg, #ffffff0a, #ffffff01) !important; border-top: 1px solid #ffffff24 !important; transition: background .2s, transform .2s; }
+.sh-quick-tile::before { content: ''; position: absolute; left: 0; top: 0; width: 3px; height: 100%; background: var(--qt); }
+.sh-quick-tile:hover { background: linear-gradient(110deg, color-mix(in srgb, var(--qt) 18%, #070a12), #070a12) !important; transform: translateY(-1px); }
+
+/* Hero tactical stage: image stays fully intact; only the stage graphics transform. */
+.sh-hero-panel > .sh-cut-inner { height: 100%; }
+.sh-hero-stage { position: relative; flex: 1; min-height: 0; overflow: hidden; isolation: isolate; --px: 50%; --py: 45%; --rx: 0deg; --ry: 0deg; background: radial-gradient(ellipse at 54% 35%, color-mix(in srgb, var(--stage) 23%, transparent), transparent 46%), linear-gradient(170deg, #0c1422, #05080f 72%); }
+.sh-stage-code { position: absolute; right: -10px; top: -5px; z-index: 0; font: 900 76px/1 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: -.075em; white-space: nowrap; color: transparent; -webkit-text-stroke: 1px var(--stage); opacity: .14; transform: skewX(-17deg); pointer-events: none; }
+.sh-stage-slab { position: absolute; left: 5%; top: -16%; width: 100%; height: 31%; z-index: 0; background: linear-gradient(90deg, transparent, var(--stage), #ffffff24 55%, transparent); clip-path: polygon(22% 0, 100% 0, 74% 100%, 0 100%); transform: rotate(-18deg); opacity: .2; pointer-events: none; }
+.sh-stage-floor { position: absolute; left: -20%; right: -20%; bottom: 45px; height: 58%; z-index: 0; background-image: linear-gradient(var(--stage)33 1px, transparent 1px), linear-gradient(90deg, var(--stage)33 1px, transparent 1px); background-size: 36px 36px; transform: perspective(380px) rotateX(61deg); transform-origin: 50% 100%; mask-image: linear-gradient(180deg, transparent, #000 60%); opacity: .4; pointer-events: none; }
+.sh-stage-sigil-rings { position: absolute; inset: 0; z-index: 1; pointer-events: none; mix-blend-mode: screen; }
+.sh-stage-sigil-rings i { position: absolute; left: 53%; top: 45%; border: 1px solid color-mix(in srgb, var(--stage) 45%, transparent); border-radius: 50%; transform: translate(-50%, -50%); }
+.sh-stage-sigil-rings i:nth-child(1) { width: 230px; height: 230px; }
+.sh-stage-sigil-rings i:nth-child(2) { width: 310px; height: 310px; border-style: dashed; border-width: 2px; border-color: color-mix(in srgb, var(--stage) 28%, transparent); animation: sh-spin 80s linear infinite; }
+.sh-stage-sigil-rings i:nth-child(3) { width: 164px; height: 164px; border-color: #ff2e8866; transform: translate(-50%, -50%) rotate(42deg) scaleY(.34); animation: sh-spin 28s linear infinite reverse; }
+.sh-stage-hero { position: absolute; inset: 7% 3% 58px; z-index: 2; transform: perspective(900px) rotateX(var(--rx)) rotateY(var(--ry)); transform-origin: 50% 65%; transition: transform .3s ease-out, filter .25s; filter: drop-shadow(0 18px 24px #000); }
+.sh-stage-hero img { width: 100%; height: 100%; object-fit: contain !important; object-position: 50% 18% !important; transform: scale(1.1); filter: saturate(1.05) contrast(1.04) drop-shadow(0 0 14px color-mix(in srgb, var(--stage) 30%, transparent)); }
+.sh-hero-stage:hover .sh-stage-hero { filter: drop-shadow(0 20px 28px #000) drop-shadow(0 0 18px var(--stage)); }
+.sh-stage-target { position: absolute; inset: 16px 13px 99px; z-index: 3; pointer-events: none; }
+.sh-stage-target i { position: absolute; width: 25px; height: 25px; border-color: var(--stage); border-style: solid; opacity: .68; }
+.sh-stage-target i:nth-child(1) { left: 0; top: 0; border-width: 2px 0 0 2px; }
+.sh-stage-target i:nth-child(2) { right: 0; top: 0; border-width: 2px 2px 0 0; }
+.sh-stage-target i:nth-child(3) { left: 0; bottom: 0; border-width: 0 0 2px 2px; }
+.sh-stage-target i:nth-child(4) { right: 0; bottom: 0; border-width: 0 2px 2px 0; }
+.sh-stage-pointer { position: absolute; inset: 0; z-index: 1; background: radial-gradient(circle at var(--px) var(--py), color-mix(in srgb, var(--stage) 18%, transparent), transparent 34%); pointer-events: none; transition: background .18s; }
+.sh-stage-reticle { position: absolute; z-index: 5; left: var(--px); top: var(--py); width: 74px; height: 74px; transform: translate(-50%, -50%); pointer-events: none; opacity: 0; mix-blend-mode: screen; transition: opacity .2s, left .07s linear, top .07s linear; }
+.sh-hero-stage:hover .sh-stage-reticle { opacity: .78; }
+.sh-stage-reticle i { position: absolute; background: var(--stage); box-shadow: 0 0 8px var(--stage); }
+.sh-stage-reticle i:nth-child(1), .sh-stage-reticle i:nth-child(2) { left: 50%; width: 1px; height: 100%; }
+.sh-stage-reticle i:nth-child(2) { transform: rotate(90deg); }
+.sh-stage-reticle i:nth-child(3), .sh-stage-reticle i:nth-child(4) { top: 50%; width: 100%; height: 1px; }
+.sh-stage-reticle i:nth-child(4) { transform: rotate(90deg); }
+.sh-stage-reticle b { position: absolute; inset: 18px; border: 1px solid var(--stage); border-radius: 50%; }
+.sh-stage-ribbon { position: absolute; left: 11px; top: 39%; z-index: 4; writing-mode: vertical-rl; font: 700 8px/1 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: 3px; color: var(--stage); opacity: .55; pointer-events: none; }
+.sh-stage-side { position: absolute; right: 12px; bottom: 102px; display: flex; flex-direction: column; gap: 4px; z-index: 4; }
+.sh-stage-side i { display: block; width: 14px; height: 1px; background: var(--stage); opacity: .45; }
+.sh-stage-side i:nth-child(2n) { width: 7px; opacity: .8; }
+.sh-hero-stage .sh-corner-label { padding: 4px 6px; background: #06090fb8; border-left: 2px solid var(--stage); color: #dfe7f2; }
+.sh-stage-name { font-weight: 950 !important; text-shadow: 2px 2px 0 #000, 0 0 25px var(--stage) !important; position: relative; }
+.sh-hero-stage > div:last-child { z-index: 4; }
+.sh-quest-panel .sh-cut-inner::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--sh-hero); opacity: .65; }
+
+/* Training and invite telemetry */
+.sh-training-mission { clip-path: polygon(20px 0, 100% 0, 100% calc(100% - 24px), calc(100% - 24px) 100%, 0 100%, 0 20px); }
+.sh-training-mission > .sh-cut-inner { clip-path: polygon(20px 0, 100% 0, 100% calc(100% - 24px), calc(100% - 24px) 100%, 0 100%, 0 20px) !important; }
+.sh-training-mission .sh-hazard { height: 7px; opacity: 1; }
+.sh-set-readout { font-size: 34px !important; letter-spacing: -1.5px !important; line-height: 1 !important; color: #fff !important; text-shadow: 2px 2px 0 var(--sh-hero), 0 0 20px var(--sh-hero); }
+.sh-mission-tab { position: relative; transition: transform .2s, box-shadow .2s, background .2s; }
+.sh-mission-tab.on { transform: translateY(-2px); box-shadow: inset 0 0 22px color-mix(in srgb, var(--mt) 18%, transparent), 0 0 12px color-mix(in srgb, var(--mt) 18%, transparent); }
+.sh-mission-tab.on::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: var(--mt); }
+.sh-invite-grid { display: flex; gap: 4px; width: 100%; justify-content: center; font-size: clamp(25px, 7.5vw, 36px); line-height: 1; letter-spacing: 0; margin: 3px 0 2px; }
+.sh-invite-digit { position: relative; display: flex; align-items: center; justify-content: center; flex: 1; min-width: 0; max-width: 54px; min-height: 50px; background: linear-gradient(150deg, color-mix(in srgb, var(--sh-hero) 18%, #090d15), #05080e); border: 1px solid color-mix(in srgb, var(--sh-hero) 45%, transparent); clip-path: polygon(9px 0, 100% 0, 100% calc(100% - 9px), calc(100% - 9px) 100%, 0 100%, 0 9px); font-weight: 900; text-shadow: 0 0 16px var(--sh-hero); }
+.sh-invite-digit::after { content: ''; position: absolute; left: 5px; right: 5px; bottom: 4px; height: 1px; background: var(--sh-hero); opacity: .35; }
+.sh-invite-digit::before { content: ''; position: absolute; left: 0; top: 0; width: 14px; height: 14px; border-top: 1px solid #ffb627; border-left: 1px solid #ffb627; }
+.sh-member-cell { position: relative; min-width: 0; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%); background: linear-gradient(160deg, #0e141e, #06090f); border-bottom: 2px solid var(--mc); }
+.sh-empty-slot { background-image: repeating-linear-gradient(135deg, #ffffff04 0 8px, transparent 8px 16px); }
+.sh-slot-cell { clip-path: polygon(0 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%); background: #ffffff03; transition: background .2s, color .2s, transform .2s; }
+.sh-slot-cell.occupied { border-color: var(--slot) !important; background: color-mix(in srgb, var(--slot) 17%, transparent); color: var(--slot) !important; font-weight: 900; box-shadow: inset 0 0 24px color-mix(in srgb, var(--slot) 12%, transparent); }
+.sh-slot-cell:hover { transform: translateY(-2px); color: #ffffffaa; }
+.sh-party-panel > .sh-cut-inner { background-image: linear-gradient(120deg, color-mix(in srgb, var(--sh-hero) 8%, transparent), transparent 55%) !important; }
+
+/* Ceremony: oversized angular identity block and clipped portrait plane. */
+.sh-ceremony-geometry { position: absolute; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; }
+.sh-ceremony-geometry i:first-child { position: absolute; left: -25%; top: -9%; width: 145%; height: 25%; background: var(--sh-hero); clip-path: polygon(22% 0, 100% 0, 74% 100%, 0 100%); transform: rotate(-19deg); opacity: .15; }
+.sh-ceremony-geometry i:nth-child(2) { position: absolute; right: 0; top: 0; width: 32%; height: 62%; background: linear-gradient(180deg, var(--sh-hero), transparent); clip-path: polygon(47% 0, 100% 0, 100% 100%, 0 100%); opacity: .07; }
+.sh-ceremony-geometry i:nth-child(3) { position: absolute; inset: 46px 17px 121px; border: 1px solid color-mix(in srgb, var(--sh-hero) 28%, transparent); clip-path: polygon(22px 0, 100% 0, 100% calc(100% - 22px), calc(100% - 22px) 100%, 0 100%, 0 22px); }
+.sh-ceremony-hero { clip-path: polygon(0 0, 100% 0, 100% 68%, 74% 68%, 65% 100%, 0 100%); z-index: 0; }
+.sh-ceremony-hero img { transform: scale(1.07); transform-origin: 50% 24%; filter: drop-shadow(0 0 26px var(--sh-hero)); }
+.sh-ceremony-index { position: absolute; right: 0; top: -7px; font: 900 52px/1 ui-monospace, SFMono-Regular, Menlo, monospace; color: transparent; -webkit-text-stroke: 1px var(--sh-hero); opacity: .2; transform: skewX(-16deg); pointer-events: none; }
+.sh-ceremony-name { font-size: 36px !important; line-height: 1.15 !important; letter-spacing: 1px !important; text-shadow: 3px 3px 0 color-mix(in srgb, var(--sh-hero) 30%, transparent) !important; }
+.sh-contract-ringwrap { margin-top: 4px; }
+.sh-contract-ringwrap::before { content: ''; position: absolute; left: 50%; top: 50%; width: 208px; height: 208px; transform: translate(-50%, -50%) rotate(45deg); border: 1px solid var(--sh-hero); opacity: .26; clip-path: polygon(25% 0, 100% 0, 100% 75%, 75% 100%, 0 100%, 0 25%); }
+.sh-contract-core { border-radius: 0 !important; clip-path: polygon(18px 0, 100% 0, 100% calc(100% - 18px), calc(100% - 18px) 100%, 0 100%, 0 18px); }
+
+/* Failure: high-contrast EVA emergency terminal. */
+.sh-failure-screen { background: radial-gradient(ellipse at 50% 38%, #2c0913, #080407 67%) !important; overflow: hidden; isolation: isolate; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 38px), calc(100% - 38px) 100%, 0 100%); }
+.sh-failure-screen > .sh-fadein { position: relative; z-index: 2; width: 100%; max-width: 420px; padding: 12px 0; }
+.sh-failure-geometry { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.sh-failure-geometry i:first-child { position: absolute; left: -20%; top: -6%; width: 140%; height: 15%; background: repeating-linear-gradient(135deg, #ff2e8844 0 16px, #080408 16px 32px); transform: rotate(-9deg); }
+.sh-failure-geometry i:nth-child(2) { position: absolute; left: -20%; bottom: -6%; width: 140%; height: 12%; background: repeating-linear-gradient(135deg, #ff2e8822 0 16px, #080408 16px 32px); transform: rotate(-9deg); }
+.sh-failure-geometry i:nth-child(3) { position: absolute; right: -10%; top: 12%; width: 52%; height: 72%; background: linear-gradient(180deg, #ff2e8826, transparent); clip-path: polygon(70% 0, 100% 0, 100% 100%, 0 100%); }
+.sh-failure-geometry i:nth-child(4) { position: absolute; inset: 21px; border: 1px solid #ff2e8833; clip-path: polygon(20px 0, 100% 0, 100% calc(100% - 20px), calc(100% - 20px) 100%, 0 100%, 0 20px); }
+.sh-failure-sigil { margin-bottom: 18px !important; position: relative; z-index: 2; }
+.sh-failure-sigil::before { content: ''; position: absolute; inset: -15px; border: 1px solid #ff2e8855; background: #ff2e880c; clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%); }
+.sh-failure-kicker { font-size: 9px !important; background: #ff2e88; color: #06060a !important; padding: 4px 9px; letter-spacing: 2px !important; clip-path: polygon(5px 0, 100% 0, 100% 100%, 0 100%); }
+.sh-failure-title { font-size: 52px !important; line-height: 1.1 !important; letter-spacing: 6px !important; text-shadow: 4px 3px 0 #ff2e8844 !important; }
+.sh-failure-results { width: 100%; display: grid !important; grid-template-columns: repeat(3, 1fr); gap: 2px !important; padding: 1px; background: #ff6a7555; clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px); }
+.sh-failure-results > div { background: #0d060a; padding: 14px 5px; border-top: 2px solid #ff6a75; position: relative; }
+.sh-failure-results .value { font-size: 32px !important; }
+
+/* A diagonal signal curtain gives navigation weight without delaying the dock. */
+.sh-app > .sh-route-stage { display: flex; flex: 1; flex-direction: column; height: auto; min-height: 0; }
+.sh-route-stage > div { flex: 1; min-height: 0; }
+.sh-route-stage { animation: sh-command-route 470ms cubic-bezier(.2,.8,.2,1) both; }
+.sh-route-stage::before { content: ''; position: absolute; inset: -1px; z-index: 29; pointer-events: none; background: repeating-linear-gradient(125deg, #7af5ff 0 3px, #ffb627 3px 5px, #05070c 5px 26px); mix-blend-mode: screen; animation: sh-command-curtain 490ms cubic-bezier(.7,0,.3,1) both; }
+@keyframes sh-command-route { from { opacity: 0; transform: translate3d(18px, 0, 0) scale(.995); } 60% { opacity: 1; transform: translate3d(-2px, 0, 0); } to { opacity: 1; transform: none; } }
+@keyframes sh-command-curtain { 0% { transform: translateX(-105%) skewX(-12deg); opacity: .8; } 55% { transform: translateX(0) skewX(-12deg); opacity: .6; } 100% { transform: translateX(110%) skewX(-12deg); opacity: 0; } }
+.sh-tabbar { height: 72px; background: linear-gradient(110deg, #0b111b, #05070c) !important; border-top: 2px solid var(--tab-accent) !important; box-shadow: 0 -12px 30px #0009; }
+.sh-tabbar::before { left: 0; right: 0; height: 6px; background: linear-gradient(90deg, var(--tab-accent), transparent 60%); clip-path: polygon(0 0, 100% 0, 98% 100%, 0 100%); opacity: .85; }
+.sh-tab-active-bar { left: 10%; right: 10%; height: 3px; }
+.sh-tab[aria-selected="true"] .sh-tab-icon { transform: translateY(-2px); box-shadow: 0 0 20px color-mix(in srgb, var(--tab-accent) 28%, transparent); }
+.sh-tab:hover .sh-tab-icon { background: #ffffff0b; border-color: #ffffff33; }
+.sh-tab-label { font-size: 9px; }
+.sh-hero-tile.on::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: var(--ht); z-index: 2; }
+.sh-alert { clip-path: polygon(0 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%); border-left: 2px solid var(--al); border-top: 1px solid color-mix(in srgb, var(--al) 40%, transparent); }
+.sh-alert::before { width: 2px; }
+
+@media (max-height: 720px) {
+  .sh-title-command { min-height: 57px; padding-bottom: 6px; }
+  .sh-title-command .sh-bigtile-text { font-size: 27px; }
+  .sh-title-command .sh-bigtile-bar { height: 34px; min-height: 34px; }
+  .sh-title-ghost { font-size: 58px; }
+  .sh-command-body { gap: 8px; }
+  .sh-command-dock { padding-top: 10px; padding-bottom: 9px; }
+  .sh-stat { min-height: 45px; }
+  .sh-stage-code { font-size: 66px; }
+  .sh-failure-title { font-size: 44px !important; }
+}
+@media (max-width: 380px) {
+  .sh-title-command .sh-bigtile-text { font-size: 28px; }
+  .sh-command-button { padding-left: 16px; padding-right: 16px; }
+  .sh-command-button .sh-button-text { letter-spacing: 1px; font-size: 14px; }
+  .sh-failure-title { font-size: 46px !important; }
+  .sh-invite-grid { gap: 3px; }
+  .sh-invite-digit { min-height: 45px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sh-route-stage::before, .sh-stage-sigil-rings i, .sh-command-button::after { animation: none !important; }
+  .sh-route-stage::before { opacity: 0; }
+  .sh-stage-hero { transition: none; }
+}

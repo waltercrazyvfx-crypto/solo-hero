@@ -34,21 +34,22 @@ export function FailureOverlay() {
 
   if (!latest) return null;
   return (
-    <View style={styles.screen} accessibilityRole="alert">
+    <View className="sh-failure-screen" style={styles.screen} accessibilityRole="alert">
+      <div className="sh-failure-geometry" aria-hidden="true"><i /><i /><i /><i /></div>
       <div key={flashKey} className="sh-flash" style={{ position: 'absolute', inset: 0, backgroundColor: COLORS.danger, pointerEvents: 'none' }} />
       <div className="sh-fadein" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-        <View style={styles.alert}>
-          <Svg width="112" height="112" viewBox="0 0 112 112">
+        <View className="sh-failure-sigil" style={styles.alert}>
+          <Svg width="96" height="96" viewBox="0 0 112 112">
             <Circle cx="56" cy="56" r="50" fill="none" stroke={COLORS.danger} strokeWidth="2" />
             <Circle cx="56" cy="56" r="42" fill="none" stroke={COLORS.danger} strokeOpacity=".3" />
             <Line x1="56" y1="28" x2="56" y2="64" stroke={COLORS.danger} strokeWidth="7" strokeLinecap="round" />
             <Circle cx="56" cy="80" r="5" fill={COLORS.danger} />
           </Svg>
         </View>
-        <Text style={styles.kicker}>CONTRACT INTERRUPTED</Text>
-        <Text style={styles.title}>契約中斷</Text>
+        <Text className="sh-failure-kicker" style={styles.kicker}>CONTRACT INTERRUPTED</Text>
+        <Text className="sh-failure-title" style={styles.title}>契約中斷</Text>
         <Text style={styles.reason}>{latest.reason ?? '今日契約未完成'}</Text>
-        <View style={styles.resultGrid}>
+        <View className="sh-failure-results" style={styles.resultGrid}>
           <View><Text style={styles.value}>{latest.expDelta}</Text><Text style={styles.label}>EXP 扣分</Text></View>
           <View><Text style={styles.value}>{latest.hpDelta}</Text><Text style={styles.label}>紀律 HP</Text></View>
           <View><Text style={styles.value}>0</Text><Text style={styles.label}>連續打卡</Text></View>

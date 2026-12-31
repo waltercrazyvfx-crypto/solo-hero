@@ -49,6 +49,7 @@ export function SetTrackerCard({
 
   return (
     <CutPanel
+      className="sh-training-mission"
       line={complete ? `${theme.primary}aa` : 'rgba(70,70,84,0.95)'}
       bracket={complete ? theme.primary : '#5d5d6c'}
       style={{ flex: 1, minHeight: 0 }}
@@ -96,7 +97,7 @@ export function SetTrackerCard({
           <>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' }}>
               <Text style={{ fontFamily: mono, fontSize: 9, color: '#8b8b98', letterSpacing: 2 }}>SETS PROGRESS · 組數</Text>
-              <Text style={{ fontFamily: mono, fontSize: 18, fontWeight: 800, color: complete ? theme.primary : COLORS.text }}>
+              <Text className="sh-set-readout" style={{ fontFamily: mono, fontSize: 18, fontWeight: 800, color: complete ? theme.primary : COLORS.text }}>
                 {String(setsDone).padStart(2, '0')}<span style={{ color: '#6b6b78', fontSize: 12 }}> / {String(action.sets).padStart(2, '0')}</span>
               </Text>
             </View>
@@ -159,7 +160,9 @@ export function ActionStrip({ actions, doneIds, setsDoneOf, current, onSelect }:
             accessibilityLabel={`第 ${i + 1} 回合 ${action.name}`}
             accessibilityState={{ selected: active }}
             onPress={() => { tapFeedback(); onSelect(i); }}
+            className={active ? 'sh-mission-tab on' : 'sh-mission-tab'}
             style={{
+              ['--mt' as string]: color,
               flexShrink: 0, width: 84, minHeight: 54, padding: '7px 8px', gap: 4,
               background: active ? `${color}22` : 'rgba(10,10,15,0.9)',
               borderWidth: 1, borderStyle: 'solid', borderLeftColor: active ? color : '#2c2c36', borderRightColor: active ? color : '#2c2c36', borderBottomColor: active ? color : '#2c2c36', borderTopWidth: 3, borderTopColor: color,
@@ -208,4 +211,3 @@ function miniBtn(color: string): StyleInput {
 function navBtn(disabled: boolean): StyleInput {
   return { width: 42, minHeight: 52, alignItems: 'center', justifyContent: 'center', border: `1px solid ${disabled ? '#26262f' : '#3a3a46'}`, opacity: disabled ? 0.4 : 1, background: 'rgba(255,255,255,0.02)' };
 }
-

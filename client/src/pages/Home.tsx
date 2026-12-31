@@ -1,11 +1,12 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { useLocation, useSearch } from 'wouter';
 import { Crown, Users } from 'lucide-react';
-import { AlertStrip, CutPanel, HeroImage, MAGENTA, PageFrame, PrimaryButton, ProgressBar, ScanOverlay, SectionLabel, StatStrip, Tag, tapFeedback, useTheme } from '@/game/ui';
-import { LinearGradient, Pressable, Text, View } from '@/game/primitives';
+import { AlertStrip, CutPanel, MAGENTA, PageFrame, PrimaryButton, ProgressBar, ScanOverlay, SectionLabel, StatStrip, Tag, tapFeedback, useTheme } from '@/game/ui';
+import { Image, LinearGradient, Pressable, Text, View } from '@/game/primitives';
 import { estimateRewards, maxDiscipline, matchScore } from '@shared/game/engine';
-import { COLORS, getHero } from '@shared/game/heroes';
+import { COLORS, getHero, getHeroImage } from '@shared/game/heroes';
 import { usePlayer } from '@/game/player-provider';
+import type { HeroId } from '@shared/game/types';
 
 const mono = '"SF Mono", ui-monospace, Menlo, monospace';
 const DISMISS_KEY = 'solohero-invite-dismissed';
@@ -14,13 +15,73 @@ function readDismissed() {
   try { return window.localStorage.getItem(DISMISS_KEY) ?? ''; } catch { return ''; }
 }
 
+function InteractiveHeroStage({ heroId, match, level, xp, next, ratio }: {
+  heroId: HeroId; match: number; level: number; xp: number; next: number; ratio: number;
+}) {
+  const theme = useTheme();
+  const hero = getHero(heroId);
+  const stage = useRef<HTMLDivElement>(null);
+  const track = (event: React.PointerEvent<HTMLDivElement>) => {
+    const node = stage.current;
+    if (!node) return;
+    const rect = node.getBoundingClientRect();
+    const x = Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width));
+    const y = Math.max(0, Math.min(1, (event.clientY - rect.top) / rect.height));
+    node.style.setProperty('--px', `${Math.round(x * 100)}%`);
+    node.style.setProperty('--py', `${Math.round(y * 100)}%`);
+    node.style.setProperty('--ry', `${(x - 0.5) * 7}deg`);
+    node.style.setProperty('--rx', `${(0.5 - y) * 4}deg`);
+  };
+  const reset = () => {
+    const node = stage.current;
+    if (!node) return;
+    node.style.setProperty('--px', '50%');
+    node.style.setProperty('--py', '45%');
+    node.style.setProperty('--rx', '0deg');
+    node.style.setProperty('--ry', '0deg');
+  };
+
+  return (
+    <div ref={stage} className="sh-hero-stage" style={{ '--stage': theme.primary, '--stage-soft': theme.soft } as React.CSSProperties}
+      onPointerMove={track} onPointerLeave={reset}>
+      <div className="sh-stage-code" aria-hidden="true">{hero.code}</div>
+      <div className="sh-stage-slab" aria-hidden="true" />
+      <div className="sh-stage-floor" aria-hidden="true" />
+      <div className="sh-stage-sigil-rings" aria-hidden="true"><i /><i /><i /></div>
+      <div className="sh-stage-hero"><Image source={getHeroImage(hero.id)} style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' }} contentFit="contain" contentPosition="top" accessibilityLabel={`${hero.name}英雄插畫`} /></div>
+      <div className="sh-stage-target" aria-hidden="true"><i /><i /><i /><i /></div>
+      <div className="sh-stage-reticle" aria-hidden="true"><i /><i /><i /><i /><b /></div>
+      <div className="sh-stage-pointer" aria-hidden="true" />
+      <div className="sh-stage-ribbon" aria-hidden="true">{hero.code}</div>
+      <ScanOverlay />
+      <LinearGradient colors={['transparent', 'rgba(7,7,11,0.18)', 'rgba(6,6,10,0.92)']} locations={[0, 0.53, 1]} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} />
+      <span className="sh-corner-label" style={{ left: 12, top: 10, color: theme.primary }}>AVATAR // LINKED</span>
+      <span className="sh-corner-label" style={{ right: 12, top: 10 }}>{match}% SYNC</span>
+      <span className="sh-stage-side" aria-hidden="true"><i /><i /><i /><i /><i /><i /></span>
+      <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, padding: '12px 16px', gap: 6 }}>
+        <View style={{ flexDirection: 'row', gap: 6, alignItems: 'center' }}>
+          <Tag label={hero.code} active />
+          <Tag label={hero.region} />
+        </View>
+        <Text className="sh-stage-name" numberOfLines={1} style={{ color: COLORS.text, fontSize: 28, fontWeight: 900, letterSpacing: 3, lineHeight: 1.1, textShadow: `0 0 24px ${theme.glow}` }}>{hero.name}</Text>
+        <Text style={{ color: theme.primary, fontSize: 10, fontFamily: mono, letterSpacing: 1.5 }}>{hero.title} · {hero.styleLabel}</Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 2 }}>
+          <Text style={{ fontFamily: mono, fontSize: 10, color: theme.primary, fontWeight: 800 }}>LV.{level}</Text>
+          <Text style={{ fontFamily: mono, fontSize: 9, color: '#8b8b98', flex: 1 }}>{xp} / {next} EXP</Text>
+        </View>
+        <ProgressBar value={ratio} height={5} />
+      </View>
+    </div>
+  );
+}
+
 export default function Home() {
   const { state, mission, level, pendingMissed } = usePlayer();
   const theme = useTheme();
   const [, navigate] = useLocation();
   const search = useSearch();
   const [dismissed, setDismissed] = useState(readDismissed);
-  const invite = new URLSearchParams(search).get('invite')?.toUpperCase().replace(/[^A-Z2-9]/g, '').slice(0, 6) ?? '';
+  const invite = new URLSearchParams(search).get('invite')?.toUpperCase().replace(/[^A-Z2-9]/g, '') ?? '';
   const hero = getHero(state.heroId);
   if (!state.profile || !mission) return null;
   const result = state.checkins[state.taskDay];
@@ -53,12 +114,12 @@ export default function Home() {
         <View style={{ gap: 10 }}>
           <PrimaryButton title={ctaTitle} sub={result ? `CONTRACT SEALED · +${result.expDelta} EXP` : `TODAY'S QUEST · ${rewards.total} EXP · SP +3~5`} onPress={() => navigate('/training')} />
           <View style={{ flexDirection: 'row', gap: 8 }}>
-            <Pressable accessibilityRole="button" accessibilityLabel="前往 BOSS" onPress={() => { tapFeedback(); navigate('/boss'); }} style={tile}>
+            <Pressable accessibilityRole="button" accessibilityLabel="前往 BOSS" onPress={() => { tapFeedback(); navigate('/boss'); }} className="sh-quick-tile" style={{ ...tile, ['--qt' as string]: '#FF9DAD' }}>
               <Crown size={16} color="#FF9DAD" strokeWidth={1.75} />
               <Text style={{ color: '#FF9DAD', fontSize: 11, fontWeight: 800, letterSpacing: 1 }}>BOSS</Text>
               <Text numberOfLines={1} style={{ color: '#8b8b98', fontSize: 9, flex: 1, textAlign: 'right' }}>月度討伐</Text>
             </Pressable>
-            <Pressable accessibilityRole="button" accessibilityLabel="前往隊伍" onPress={() => { tapFeedback(); navigate('/team'); }} style={tile}>
+            <Pressable accessibilityRole="button" accessibilityLabel="前往隊伍" onPress={() => { tapFeedback(); navigate('/team'); }} className="sh-quick-tile" style={{ ...tile, ['--qt' as string]: theme.primary }}>
               <Users size={16} color={theme.primary} strokeWidth={1.75} />
               <Text style={{ color: theme.primary, fontSize: 11, fontWeight: 800, letterSpacing: 1 }}>隊伍</Text>
               <Text numberOfLines={1} style={{ color: '#8b8b98', fontSize: 9, flex: 1, textAlign: 'right' }}>{state.guildMembers >= 2 ? `EXP +20%` : '組隊加成'}</Text>
@@ -79,29 +140,8 @@ export default function Home() {
         </AlertStrip>
       )}
 
-      <CutPanel line={`${theme.primary}66`} fill="#07070b" bracket={theme.primary} style={{ flex: 1, minHeight: 0 }}>
-        <View style={{ position: 'relative', flex: 1, minHeight: 0 }}>
-          <div style={{ position: 'absolute', inset: 0, background: `radial-gradient(circle at 50% 45%, ${theme.soft} 0%, #07070b 70%)` }} />
-          <div style={{ position: 'absolute', inset: '8% 14% 14% 14%', border: `1px solid ${theme.primary}22`, backgroundImage: `linear-gradient(${theme.primary}14 1px, transparent 1px), linear-gradient(90deg, ${theme.primary}14 1px, transparent 1px)`, backgroundSize: '28px 28px' }} />
-          <HeroImage heroId={state.heroId} contained position="top" />
-          <ScanOverlay />
-          <LinearGradient colors={['transparent', 'rgba(7,7,11,0.35)', '#07070b']} locations={[0, 0.55, 1]} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} />
-          <span className="sh-corner-label" style={{ left: 10, top: 8, color: theme.primary }}>AVATAR // LINKED</span>
-          <span className="sh-corner-label" style={{ right: 10, top: 8 }}>{matchScore(state.profile, state.heroId)}% SYNC</span>
-          <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, padding: '12px 14px', gap: 6 }}>
-            <View style={{ flexDirection: 'row', gap: 6, alignItems: 'center' }}>
-              <Tag label={hero.code} active />
-              <Tag label={hero.region} />
-            </View>
-            <Text style={{ color: COLORS.text, fontSize: 28, fontWeight: 900, letterSpacing: 3, lineHeight: 1.1, textShadow: `0 0 24px ${theme.glow}` }}>{hero.name}</Text>
-            <Text style={{ color: theme.primary, fontSize: 10, fontFamily: mono, letterSpacing: 1.5 }}>{hero.title} · {hero.styleLabel}</Text>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 2 }}>
-              <Text style={{ fontFamily: mono, fontSize: 10, color: theme.primary, fontWeight: 800 }}>LV.{level.level}</Text>
-              <Text style={{ fontFamily: mono, fontSize: 9, color: '#8b8b98', flex: 1 }}>{level.xp} / {level.next} EXP</Text>
-            </View>
-            <ProgressBar value={level.xp / level.next} height={5} />
-          </View>
-        </View>
+      <CutPanel className="sh-hero-panel" line={`${theme.primary}99`} fill="#080d16" bracket={theme.primary} style={{ flex: 1, minHeight: 0 }}>
+        <InteractiveHeroStage heroId={state.heroId} match={matchScore(state.profile, state.heroId)} level={level.level} xp={level.xp} next={level.next} ratio={level.xp / level.next} />
       </CutPanel>
 
       <StatStrip items={[
@@ -110,7 +150,7 @@ export default function Home() {
         { k: '紀律 HP', v: <>{state.discipline}<small>/{hpMax}</small></>, color: hpRatioColor(state.discipline / hpMax) },
       ]} />
 
-      <CutPanel style={{ flexShrink: 0 }} line="rgba(64,64,78,0.9)">
+      <CutPanel className="sh-quest-panel" style={{ flexShrink: 0 }} line={`${theme.primary}55`}>
         <View style={{ padding: '10px 12px 12px', gap: 8 }}>
           <SectionLabel index="Q" title={result ? '今日已覺醒' : failed ? '等待重新出發' : '成為自己的英雄'} code={`${mission.duration} MIN · ${totalSets} SETS`} accent={theme.primary}
             right={<Text style={{ fontFamily: mono, fontSize: 12, fontWeight: 800, color: theme.primary }}>{Math.round(questRatio * 100)}%</Text>} />

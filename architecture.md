@@ -11,35 +11,33 @@ Express 先掛載 `/api/health`、平台設定、OAuth 及 `/api/trpc`；其後�
 `/` 啟動分流（未締約顯示引導，否則主基地）；`/ceremony` 全螢幕契約儀式；`/training` 今日訓練契約；`/boss` 每月 BOSS 與 SP 升級；`/team` 隊伍與邀請碼；`/profile` 英雄終端；`/tutorial/:id` 動作圖鑑。主基地／訓練／BOSS／隊伍顯示底部切角 HUD；其他頁面需已締約才可進入。
 
 ## 視覺方向
-沿用原手機版已確認的設計：「水晶式的 SAO 世界樹指揮介面」融合漆黑夜行英雄的切角金屬終端與異世界轉生星門儀式。
+第二輪 redesign 採用「EVA-inspired command-terminal」：新世紀福音戰士式的扁平機械情報介面語言，配合異世界轉生星門儀式。只借用角形構圖、警示色及資訊圖層美學，不複製官方標誌、字體或角色。
 
-- Design Movement：2000 年代日系 VRMMO 介面，現代玻璃光幕，儀式性的科幻召喚。
-- Core Principles：深空透明、切角幾何、資訊清楚、成長可見。
-- Color Philosophy：基礎靛藍黑 #050914 代表未覺醒的日常；英雄主色為覺醒後的承諾；銀白 #EFF7FF 維持清晰，金色 #F1D6A0 用於獎勵，危險紅 #FF6A75 只用於脈衝警告，成功 #72F1C0。
-- Layout Paradigm：非對稱英雄立繪配浮動任務光幕；拇指主要操作區集中下方，底部 HUD。
-- Signature Elements：直排日式標題、英雄六角水晶徽記、1.5 秒契約光環。
-- Interaction Philosophy：每次動作都有震動（支援時）與光線回應；完成需要真誠長按而非普通點擊；打卡需二次確認。
-- Animation：標題逐字浮現、掃描雷射、BOSS 徽記旋轉、契約光環能量灌入、失敗紅光閃爍；全部遵循 `prefers-reduced-motion`，並提供輕觸締約。
-- Typography System：系統中文黑體（PingFang TC/HK、Noto Sans TC）作正文；等寬英文字（ui-monospace）作 HUD 代號與數值；標題字距擴張。
-- Brand Essence：讓每天的身體訓練成為成為自己英雄的契約。堅定、神秘、包容。
-- Brand Voice：像遊戲系統與守誓者對話。「一個小回合也算前進。」「失敗不是身份。今天只需要一個小回合，重新出發。」
-- Wordmark & Logo：四向尖銳水晶光羽組成向上劍印，青銀漸層與金點，外框六角能量線。
-- Signature Brand Color：契約青 #72E6FF；覺醒後由英雄改變主色。
+- Design Movement：90 年代日系機甲／動畫戰術終端，扁平工業圖形、資訊恐怖與英雄召喚儀式；避免玻璃、圓角及通用卡片堆疊。
+- Core Principles：幾何張力、固定視窗、戰術資訊層次、角色主體；每頁首屏即可完成主要操作。
+- Color Philosophy：深空黑 #05070C 為終端底；契約青 #7AF5FF 為系統連接，警示琥珀 #FFB627 為操作與能量，品紅 #FF2E88 為狀態／中斷；英雄主色於締約後接管舞台與 dock。紅色只用於失敗結算和危險，不濫用。
+- Layout Paradigm：100dvh flex shell：32px HUD、64px 標題、彈性內容、操作 dock 與底部72px導航；內容可切換但不讓 body 滾動。桌面 620px 置中，底部預留88px給浮動導航。
+- Signature Elements：巨型斜切英雄框、標題 ghost-code、掃描線／資訊刻線、半調網點與戰術準星。邀請碼為六個分段字格。
+- Interaction Philosophy：hover／focus／active 提供亮度、斜切邊框、光暈回應；英雄立繪跟指標輕微3D傾斜（X ≤4°、Y ≤7°），準星定位於指標，離場復位；長按契約和打卡二次確認仍保留。
+- Animation：470ms斜切光幕路由進場、英雄雷達環旋轉、透明立繪浮動與掃描、BOSS reference四格狀態；全部尊重 `prefers-reduced-motion`，不把主要操作放進延遲動畫後。
+- Typography System：PingFang TC/HK、Noto Sans TC 粗黑中文標題；ui-monospace 小號英文系統代號、讀數及邀請碼。標題使用斜切、重影與超大字距對比。
+- Brand Essence：把每天的身體訓練變成自己的英雄契約；堅定、中二、包容。所有文案維持原有意思和用詞。
+- Brand Voice：像戰術系統對玩家下令。「一個小回合也算前進。」「失敗不是身份。今天只需要一個小回合，重新出發。」
+- Wordmark & Logo：沿用既有四向水晶光羽劍印，搭配命令列 HUD 菱形標記；不新增官方 IP 標誌。
+- Signature Brand Color：終端青 #7AF5FF；締約後隨英雄主題色切換。
+
+第二輪共用元件以 `sh-command-page`、`sh-title-command`、`sh-command-body`、`sh-command-dock`、`sh-command-button`、`sh-eva-surface` 及 `sh-telemetry-strip` 串連，幾何背景由 `PageShell` 的 slabs／halftone 繪製。`.sh-app > .sh-route-stage` 是 flex column，且高度限制於 flex 分配中，`PageShell` 的內層需 flex:1，否則絕對定位英雄舞台會收縮到 0 高。主基地 `InteractiveHeroStage` 只在該舞台元素寫入 --px／--py／--rx／--ry，不改全域 pointer；輪廓、地台及雷達以 CSS 繪製，保留英雄圖片。Ceremony 大斜切人物背景與誓言終端共用原英雄資料。FailureOverlay 只在 failures 新增時顯示，並以紅黑幾何、三欄結果與原有安全文案呈現。
 
 ## 英雄圖片
-- guardian（AURELION）：`/manus-storage/public/guardian-v1_7b3eb6c2.webp`
-- nocturne（NOCTIS）：`/manus-storage/public/nocturne-v1_eac888f3.webp`
-- valkyrie：`/manus-storage/public/valkyrie-v1_1113a6c5.webp`
-- skitter：`/manus-storage/public/skitter-v1_de54c979.webp`
-- kaen：`/manus-storage/public/kaen-v1_d524bc9c.webp`
-
-教學插畫、透明徽記均在項目公共儲存空間。
+19 位英雄跟隨使用者原 html 的 id、名稱、主題色與圖片，列表資料集中於 `shared/game/heroes.ts`。圖片上傳至 `/manus-storage/public/`，透明 RGBA 立繪，不包白底框。原 5 位原創英雄資料不再為現行陣容。BOSS reference 為 `client/public/images/boss-reference.jpeg`（2×2 contact sheet）；教學插畫、透明徽記仍在項目公共儲存空間。Standalone 建置將所有 `/manus-storage/public/*` 圖片及 `client/public/images/*` 轉成 data URI，下載後離線可用。
 
 ## 規則與安全性
 資料驗證 18–99 歲、身高 100–230cm、體重 25–300kg；體脂 3–70%（可留空）；BMI <13 或 >50 提示先作專業評估。使用本機日期 key；打卡只領一次；測試失敗為本地模擬。傷患會替換高負荷動作並顯示專業人員提醒。SP 升級消耗點數並永久提升屬性；每日 BOSS 攻擊不重複計算。隊伍伺服器只保存遊戲暱稱與進度；邀請碼公開可讀，不儲存健康或身份驗證資料。
 
 ## 測試
-`server/game.test.ts` 覆蓋任務生成、獎勵、連勝、欠勤、失敗、SP 升級、BOSS、日期與等級；`server/team.test.ts` 覆蓋隊伍建立、加入、同步、八人上限、隊長接任與解散。
+`server/game.test.ts` 覆蓋任務生成、獎勵、連勝、欠勤、失敗、SP 升級、BOSS、日期與等級；`server/team.test.ts` 覆蓋隊伍建立、加入、同步、八人上限、隊長接任與解散；`server/render.test.ts` 覆蓋 SSR UI 與 Boss reference／性別呈現。`pnpm check`、`pnpm test`（155 tests）、`pnpm build` 及 standalone build 必須全部通過。手機視覺 QA 使用隔離 QA 存檔的375×812 iframe，透過預覽代理確保 `/manus-storage` 圖片可載入，不操作公開玩家資料；量度 scrollWidth／scrollHeight 與 dock 邊界，確認固定頁面不溢出。GitHub Pages 為靜態 host，不提供組隊 API；完整伺服器 Web App 使用 Manus 部署。
 
 ## Interaction upgrade
 共用 `sh-route-stage` 為路由內容提供固定高度的進場 transition，CSS hover／focus／active feedback 只改變光線、邊框與深度，不改動產品文案。Boss 頁面以 `client/public/images/boss-reference.jpeg` 的 2×2 crop 作四格視覺狀態，透過 CSS background-position、overlay、damage readout 及 reduced-motion 規則完成待機、攻擊及擊破回饋。`PlayerProfile.gender` 在 onboarding 保存一次，Profile avatar 終端直接以 presentation tag 呈現，未新增第二次輸入流程。
+
+第二輪 EVA command-terminal CSS 以命令 dock 斜切邊框、粗大黃／英雄色操作條、標題重影、英雄戰術舞台、分段邀請碼、大斜切契約角色、紅黑失敗終端為核心。`Home.tsx` 的新舞台是 React 組件，pointer move 及 leave 均在 component 內重設局部變數；`Team.tsx` 直接取 hero.id 保持 HeroId 型別。`sh-app > sh-route-stage` 與內層 shell 的 flex 高度傳遞必須保留，這是主基地英雄舞台全高呈現的關鍵。CSS 末尾 media query 支援矮屏／窄手機；reduced-motion 移除舞台光幕、掃描及旋轉動畫，但保留所有功能。`Home`／`Training`／`Team`／`Boss`／`Ceremony`／failure 均完成手機實測。

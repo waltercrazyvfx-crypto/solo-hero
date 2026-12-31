@@ -37,10 +37,14 @@ const CUT = 'polygon(var(--sh-cut, 14px) 0, 100% 0, 100% calc(100% - var(--sh-cu
 export function PageShell({ children, style }: { children: React.ReactNode; style?: StyleInput }) {
   const theme = useTheme();
   return (
-    <View style={{ flex: 1, position: 'relative', minHeight: 0, backgroundColor: INK }}>
-      <div className="sh-web-bg" style={{ backgroundImage: `linear-gradient(180deg, ${theme.gradient[0]} 0%, ${theme.gradient[1]} 55%, ${theme.gradient[2]} 100%)` }} />
+    <View className="sh-page-shell" style={{ flex: 1, position: 'relative', minHeight: 0, backgroundColor: INK, ['--sh-hero' as string]: theme.primary, ['--sh-hero-soft' as string]: theme.soft }}>
+      <div className="sh-web-bg" style={{ backgroundImage: `radial-gradient(ellipse at 78% 12%, ${theme.primary}24 0%, transparent 52%), radial-gradient(ellipse at 8% 74%, ${MAGENTA}12 0%, transparent 48%), linear-gradient(155deg, ${theme.gradient[0]} 0%, ${theme.gradient[1]} 62%, #05070c 100%)` }} />
       <div className="sh-eva-bg" aria-hidden="true">
+        <div className="sh-eva-slab sh-eva-slab-a" />
+        <div className="sh-eva-slab sh-eva-slab-b" />
+        <div className="sh-eva-slab sh-eva-slab-c" />
         <div className="sh-eva-grid" style={{ opacity: 0.8 }} />
+        <div className="sh-eva-halftone" />
         <div className="sh-eva-vig" />
         <div className="sh-eva-sweep" />
         <div className="sh-eva-scan" />
@@ -54,11 +58,11 @@ export function HudBar({ code, page, right }: { code: string; page?: string; rig
   const theme = useTheme();
   return (
     <div className="sh-hudbar" style={{ ['--hud' as string]: theme.primary }}>
-      <b>◤ SH</b>
+      <b><span className="sh-hud-mark" aria-hidden="true" />SH</b>
       <span>/ {code}</span>
       {right}
       <span style={{ marginLeft: 'auto', display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-        {page && <span>{page}</span>}
+        {page && <span className="sh-hud-page">{page}</span>}
         <span className="sh-hud-sig" aria-hidden="true"><i style={{ height: 6 }} /><i /><i /></span>
       </span>
     </div>
@@ -68,9 +72,11 @@ export function HudBar({ code, page, right }: { code: string; page?: string; rig
 export function TitleBand({ title, sub, accent = AMBER, vertical }: { title: string; sub?: string; accent?: string; vertical?: string }) {
   return (
     <>
-      <div className="sh-bigtile sh-glitch on" style={{ ['--ttl' as string]: accent }}>
+      <div className="sh-bigtile sh-glitch on sh-title-command" style={{ ['--ttl' as string]: accent }} aria-hidden="false">
+        <div className="sh-title-ghost" aria-hidden="true">{title}</div>
         <div className="sh-bigtile-bar" />
-        <div>
+        <div className="sh-title-content">
+          <div className="sh-title-bracket" aria-hidden="true"><i /><i /></div>
           <div className="sh-bigtile-text" data-t={title}>{title}</div>
           {sub && <div className="sh-bigtile-sub">{sub}</div>}
         </div>
@@ -90,12 +96,13 @@ export function PageFrame({
   const theme = useTheme();
   return (
     <PageShell>
-      <div className="sh-page">
+      <div className="sh-page sh-command-page">
+        <div className="sh-command-corners" aria-hidden="true"><i /><i /><i /><i /></div>
         <HudBar code={code} page={page} right={<>{back}{right}</>} />
         <TitleBand title={title} sub={sub} accent={accent ?? theme.primary} vertical={vertical} />
-        <div className="sh-page-body" style={{ marginTop: 10 }}>{children}</div>
+        <div className="sh-page-body sh-command-body" style={{ marginTop: 10 }}>{children}</div>
         {dock && (
-          <div className="sh-dock" style={{ ['--dock-accent' as string]: theme.primary, ...(noTabBar ? { marginBottom: 'max(10px, env(safe-area-inset-bottom))' } : null) }}>{dock}</div>
+          <div className="sh-dock sh-command-dock" style={{ ['--dock-accent' as string]: theme.primary, ...(noTabBar ? { marginBottom: 'max(10px, env(safe-area-inset-bottom))' } : null) }}>{dock}</div>
         )}
       </div>
     </PageShell>
@@ -111,7 +118,7 @@ export function CutPanel({
 }) {
   return (
     <div className={`sh-cut ${className ?? ''}`} style={{ display: 'flex', flexDirection: 'column', padding: 1, clipPath: CUT, background: line, minHeight: 0, ...(style as object) }}>
-      <div className="sh-cut-inner" style={{ clipPath: CUT, background: fill, boxShadow: glow ? 'inset 0 0 40px rgba(122,245,255,0.06)' : undefined, minHeight: 0 }}>
+      <div className="sh-cut-inner sh-eva-surface" style={{ clipPath: CUT, background: fill, boxShadow: glow ? 'inset 0 0 40px rgba(122,245,255,0.06)' : undefined, minHeight: 0 }}>
         {bracket && <span className="sh-brackets" style={{ color: bracket }} aria-hidden="true"><i /><i /><i /><i /></span>}
         {children}
       </div>
@@ -163,20 +170,21 @@ export function PrimaryButton({ title, onPress, disabled = false, secondary = fa
       accessibilityState={{ disabled }}
       disabled={disabled}
       onPress={() => { tapFeedback(); onPress(); }}
-      className={secondary ? 'sh-btn sh-btn-ghost' : 'sh-btn'}
+      className={secondary ? 'sh-btn sh-btn-ghost sh-command-button' : 'sh-btn sh-command-button'}
       style={({ pressed }: { pressed: boolean }) => [styles.button, {
         backgroundColor: disabled ? '#1b1b22' : secondary ? 'rgba(255,255,255,0.02)' : theme.primary,
         border: secondary ? `1px solid ${theme.primary}88` : 'none',
         opacity: pressed ? 0.72 : 1,
         transform: pressed ? 'translateY(1px)' : 'none',
-        boxShadow: disabled ? 'none' : `0 0 22px ${theme.glow}`,
+        boxShadow: disabled ? 'none' : `0 0 32px ${theme.glow}, inset 0 2px 0 rgba(255,255,255,0.28), inset 0 -3px 0 rgba(0,0,0,0.22)`,
         filter: disabled ? 'saturate(0)' : 'none',
         ...(style as object),
       }]}
     >
+      <span className="sh-btn-rail" aria-hidden="true" />
       {icon && <View style={{ marginRight: 8, display: 'flex' }}>{icon}</View>}
       <View style={{ alignItems: 'center', gap: 2 }}>
-        <Text style={[styles.buttonText, { color: disabled ? '#6b6b78' : secondary ? theme.primary : INK }]}>{title}</Text>
+        <Text className="sh-button-text" style={[styles.buttonText, { color: disabled ? '#6b6b78' : secondary ? theme.primary : INK }]}>{title}</Text>
         {sub && <Text style={{ fontFamily: MONO, fontSize: 8, letterSpacing: 1.4, color: secondary ? theme.primary : 'rgba(6,6,10,0.7)' }}>{sub}</Text>}
       </View>
     </Pressable>
@@ -185,7 +193,7 @@ export function PrimaryButton({ title, onPress, disabled = false, secondary = fa
 
 export function GhostButton({ title, onPress, style, disabled }: { title: string; onPress: () => void; style?: StyleInput; disabled?: boolean }) {
   return (
-    <Pressable accessibilityRole="button" disabled={disabled} onPress={() => { tapFeedback(); onPress(); }} className="sh-btn sh-btn-ghost" style={({ pressed }: { pressed: boolean }) => [styles.ghost, { opacity: pressed ? 0.65 : 1, border: `1px solid ${EDGE}`, ...(style as object) }]}>
+    <Pressable accessibilityRole="button" disabled={disabled} onPress={() => { tapFeedback(); onPress(); }} className="sh-btn sh-btn-ghost sh-command-button" style={({ pressed }: { pressed: boolean }) => [styles.ghost, { opacity: pressed ? 0.65 : 1, border: `1px solid ${EDGE}`, ...(style as object) }]}>
       <Text style={styles.ghostText}>{title}</Text>
     </Pressable>
   );
@@ -198,7 +206,7 @@ export function ProgressBar({ value, color, height = 6 }: { value: number; color
   const pct = Math.max(0, Math.min(1, Number.isFinite(value) ? value : 0)) * 100;
   const fill = color ?? theme.primary;
   return (
-    <div style={{ position: 'relative', width: '100%', height, background: '#1d1d25', clipPath: 'polygon(0 0, 100% 0, 100% 100%, 4px 100%, 0 calc(100% - 3px))', overflow: 'hidden', border: '1px solid #2b2b35' }}>
+    <div className="sh-meter" style={{ ['--meter' as string]: fill, position: 'relative', width: '100%', height, background: '#1d1d25', clipPath: 'polygon(0 0, 100% 0, 100% 100%, 4px 100%, 0 calc(100% - 3px))', overflow: 'hidden', border: '1px solid #2b2b35' }}>
       <div className="sh-progress-fill" style={{ width: `${pct}%`, backgroundColor: fill, height: '100%', boxShadow: `0 0 10px ${fill}` }} />
       <div style={{ position: 'absolute', inset: 0, background: 'repeating-linear-gradient(90deg, transparent 0 9px, rgba(0,0,0,0.55) 9px 11px)', pointerEvents: 'none' }} />
     </div>
@@ -246,9 +254,9 @@ export function SetPips({ sets, done, color, size = 26, showIndex = true }: { se
 
 export function StatStrip({ items }: { items: { k: string; v: React.ReactNode; color?: string }[] }) {
   return (
-    <div className="sh-stats">
+    <div className="sh-stats sh-telemetry-strip">
       {items.map((item) => (
-        <div className="sh-stat" key={item.k}>
+        <div className="sh-stat" key={item.k} style={{ ['--telemetry' as string]: item.color }}>
           <span className="sh-stat-k">{item.k}</span>
           <span className="sh-stat-v" style={{ color: item.color }}>{item.v}</span>
         </div>
@@ -259,7 +267,7 @@ export function StatStrip({ items }: { items: { k: string; v: React.ReactNode; c
 
 export function SegControl<T extends string>({ value, options, onChange, accent = AMBER }: { value: T; options: { value: T; label: string }[]; onChange: (v: T) => void; accent?: string }) {
   return (
-    <div className="sh-seg" style={{ ['--seg' as string]: accent }} role="tablist">
+    <div className="sh-seg sh-command-seg" style={{ ['--seg' as string]: accent }} role="tablist">
       {options.map((o) => (
         <button key={o.value} type="button" role="tab" aria-selected={o.value === value} className={o.value === value ? 'on' : ''} onClick={() => { tapFeedback(); onChange(o.value); }}>
           {o.label}
@@ -359,7 +367,7 @@ export const styles = {
 /** Small “‹ 返回” control for the HUD bar on pages without the tab bar. */
 export function HudBack({ onClick, label = '返回' }: { onClick: () => void; label?: string }) {
   return (
-    <button type="button" aria-label={label} onClick={onClick}
+    <button type="button" aria-label={label} onClick={onClick} className="sh-hud-back"
       style={{ marginLeft: 8, padding: '2px 7px', border: '1px solid #3a3a46', background: 'rgba(255,255,255,0.03)', color: '#d8d8e0', font: '700 10px/1.2 ' + MONO, letterSpacing: 1, cursor: 'pointer' }}>
       ‹ {label}
     </button>

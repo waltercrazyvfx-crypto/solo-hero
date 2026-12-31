@@ -57,7 +57,8 @@ export default function Ceremony() {
 
   return (
     <PageShell>
-      <div className="sh-reveal" style={{ position: 'absolute', inset: 0 }}>
+      <div className="sh-ceremony-geometry" aria-hidden="true"><i /><i /><i /></div>
+      <div className="sh-reveal sh-ceremony-hero" style={{ position: 'absolute', inset: 0 }}>
         <HeroImage heroId={hero.id} />
       </div>
       <LinearGradient
@@ -76,12 +77,13 @@ export default function Ceremony() {
       <div className="sh-page">
         <HudBar code={`CONTRACT · ${hero.code}`} page="英雄契約" right={<HudBack onClick={goBack} label="重選" />} />
         <div className="sh-page-body sh-ob-scroll" style={{ justifyContent: 'flex-end', gap: 8, overflowY: 'auto', paddingBottom: 6 }}>
-          <FadeIn delay={200}>
+          <FadeIn delay={200} style={{ position: 'relative' }}>
+            <span className="sh-ceremony-index" aria-hidden="true">{hero.code}</span>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
               <Image source={SIGIL_URL} style={styles.sigil} contentFit="contain" />
               <Text style={[styles.code, { color: theme.primary }]}>AWAKENING COMPLETE · {hero.title}</Text>
             </div>
-            <Text style={[styles.name, contracted ? { fontSize: 26 } : null]}>{hero.name}</Text>
+            <Text className="sh-ceremony-name" style={[styles.name, contracted ? { fontSize: 26 } : null]}>{hero.name}</Text>
             <Text style={[styles.heroStyle, { color: theme.primary }]}>{hero.styleLabel}</Text>
             {!contracted && <View style={styles.traits}>{hero.traits.map((trait) => <Tag key={trait} label={trait} active />)}</View>}
           </FadeIn>
@@ -102,7 +104,7 @@ export default function Ceremony() {
               </div>
             </FadeIn>
           )}
-          <View style={styles.ringWrap}>
+          <View style={styles.ringWrap} className="sh-contract-ringwrap">
             {!contracted && (
               <View style={{ position: 'absolute', left: '50%', top: '50%', marginLeft: -98, marginTop: -98, pointerEvents: 'none' }}>
                 <PulseGlow>
@@ -121,7 +123,7 @@ export default function Ceremony() {
               style={{ zIndex: 2 }}
             >
               <RingProgress progress={contracted ? 1 : progress} size={164} color={theme.primary}>
-                <View style={[styles.contractCore, { backgroundColor: contracted ? theme.primary : `${theme.primary}18`, borderColor: theme.primary, boxShadow: `0 0 40px ${theme.glow}` }]}>
+                <View className="sh-contract-core" style={[styles.contractCore, { backgroundColor: contracted ? theme.primary : `${theme.primary}18`, borderColor: theme.primary, boxShadow: `0 0 40px ${theme.glow}` }]}>
                   {contracted ? (
                     <Check size={38} color="#06060a" strokeWidth={3} />
                   ) : (
