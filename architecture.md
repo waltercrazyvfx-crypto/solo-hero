@@ -40,3 +40,6 @@ Express 先掛載 `/api/health`、平台設定、OAuth 及 `/api/trpc`；其後�
 
 ## 測試
 `server/game.test.ts` 覆蓋任務生成、獎勵、連勝、欠勤、失敗、SP 升級、BOSS、日期與等級；`server/team.test.ts` 覆蓋隊伍建立、加入、同步、八人上限、隊長接任與解散。
+
+## Interaction upgrade
+共用 `sh-route-stage` 為路由內容提供固定高度的進場 transition，CSS hover／focus／active feedback 只改變光線、邊框與深度，不改動產品文案。Boss 頁面以 `client/public/images/boss-reference.jpeg` 的 2×2 crop 作四格視覺狀態，透過 CSS background-position、overlay、damage readout 及 reduced-motion 規則完成待機、攻擊及擊破回饋。`PlayerProfile.gender` 在 onboarding 保存一次，Profile avatar 終端直接以 presentation tag 呈現，未新增第二次輸入流程。

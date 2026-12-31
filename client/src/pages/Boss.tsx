@@ -1,8 +1,7 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Footprints, ShieldCheck, Sword } from 'lucide-react';
-import { AlertStrip, CutPanel, MAGENTA, PageFrame, PrimaryButton, ProgressBar, SectionLabel, Spinning, Tag, successFeedback, tapFeedback, useTheme } from '@/game/ui';
+import { AlertStrip, CutPanel, MAGENTA, PageFrame, PrimaryButton, ProgressBar, SectionLabel, Tag, successFeedback, tapFeedback, useTheme } from '@/game/ui';
 import { Pressable, Text, View } from '@/game/primitives';
-import { Circle, Defs, Path, Svg, SvgGradient, Stop } from '@/game/svg';
 import { getBossAttackPower, upgradeCost } from '@shared/game/engine';
 import { COLORS } from '@shared/game/heroes';
 import { usePlayer } from '@/game/player-provider';
@@ -11,43 +10,22 @@ import type { Attributes } from '@shared/game/types';
 const mono = '"SF Mono", ui-monospace, Menlo, monospace';
 const BOSS_RED = '#FF6A75';
 const BOSS_PINK = '#FF9DAD';
+const BOSS_REFERENCE = '/images/boss-reference.jpeg';
 
-function BossSigil({ size = 220 }: { size?: number }) {
-  const r = size / 2;
+type BossVisualState = 'idle' | 'impact' | 'shatter';
+
+function BossVisual({ state, damage, attackKey }: { state: BossVisualState; damage: number; attackKey: number }) {
   return (
-    <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center', position: 'relative' }}>
-      <div style={{ position: 'absolute', width: size * 0.66, height: size * 0.66, borderRadius: '50%', background: '#FF6A7512', filter: 'blur(18px)' }} />
-      <Spinning duration={26000} style={{ position: 'absolute' }}>
-        <Svg width={size} height={size} viewBox="0 0 260 260">
-          <Defs>
-            <SvgGradient id="bossStroke" x1="0" x2="1">
-              <Stop offset="0" stopColor="#FF6A75" stopOpacity=".7" />
-              <Stop offset="1" stopColor="#A26AFF" stopOpacity=".08" />
-            </SvgGradient>
-          </Defs>
-          <Circle cx="130" cy="130" r="120" fill="none" stroke="url(#bossStroke)" strokeDasharray="4 13" strokeWidth="1.5" />
-          <Circle cx="130" cy="130" r="104" fill="none" stroke="#FF6A7535" strokeWidth="1" />
-          <Path d="M 130 14 L 246 130 L 130 246 L 14 130 Z" fill="none" stroke="#FF6A7525" />
-        </Svg>
-      </Spinning>
-      <Spinning duration={40000} reverse style={{ position: 'absolute' }}>
-        <Svg width={size * 0.84} height={size * 0.84} viewBox="0 0 260 260">
-          <Path d="M 130 20 L 240 190 L 20 190 Z" fill="none" stroke="#FF9DAD22" />
-        </Svg>
-      </Spinning>
-      <Svg width={size * 0.56} height={size * 0.66} viewBox="0 0 150 180" style={{ overflow: 'visible' }}>
-        <Defs>
-          <SvgGradient id="bossBody" x1="0" y1="0" x2="0" y2="1">
-            <Stop offset="0" stopColor="#CFB8FF" stopOpacity=".75" />
-            <Stop offset="1" stopColor="#211C3B" stopOpacity=".2" />
-          </SvgGradient>
-        </Defs>
-        <Path d="M75 8 L104 38 L95 72 L133 99 L119 166 L91 153 L75 178 L59 153 L31 166 L17 99 L55 72 L46 38 Z" fill="url(#bossBody)" />
-        <Path d="M75 8 L104 38 L95 72 L75 84 L55 72 L46 38 Z" fill="#FF6A7522" stroke="#FF9DAD60" />
-        <Path d="M49 46 L61 52 M101 46 L89 52" stroke="#FFD5DC" strokeWidth="4" strokeLinecap="round" />
-        <Path d="M58 105 L75 131 L92 105" fill="none" stroke="#FF6A7599" strokeWidth="2" />
-      </Svg>
-    </View>
+    <div className={`sh-boss-stage sh-boss-state-${state}`} data-state={state} aria-label="BOSS reference animation">
+      <div className="sh-boss-orbit sh-boss-orbit-a" />
+      <div className="sh-boss-orbit sh-boss-orbit-b" />
+      <div className="sh-boss-art" style={{ backgroundImage: `url(${BOSS_REFERENCE})` }} />
+      <div className="sh-boss-scan" />
+      <div className="sh-boss-crosshair" aria-hidden="true"><i /><i /></div>
+      <span className="sh-boss-readout">FRAME // {state.toUpperCase()}</span>
+      {state === 'impact' && <span className="sh-boss-damage" key={attackKey}>−{damage} DMG</span>}
+      {state === 'shatter' && <span className="sh-boss-cleared-stamp">TARGET DOWN</span>}
+    </div>
   );
 }
 
@@ -67,6 +45,24 @@ export default function Boss() {
   const defeated = remaining === 0;
   const attack = getBossAttackPower(state);
   const streakBonus = Math.min(12, state.streak * 2);
+  const [impacting, setImpacting] = useState(false);
+  const [attackKey, setAttackKey] = useState(0);
+
+  useEffect(() => {
+    if (!impacting) return undefined;
+    const timeout = window.setTimeout(() => setImpacting(false), 1100);
+    return () => window.clearTimeout(timeout);
+  }, [impacting]);
+
+  const releaseAttack = () => {
+    if (!result || claimed) return;
+    tapFeedback(true);
+    setAttackKey((value) => value + 1);
+    setImpacting(true);
+    claimBoss();
+  };
+
+  const visualState: BossVisualState = impacting ? 'impact' : defeated ? 'shatter' : 'idle';
 
   return (
     <PageFrame
@@ -88,7 +84,7 @@ export default function Boss() {
             title={claimed ? '今日成果已刻入 BOSS 契約' : result ? '確認 · 釋放今日訓練成果' : '先完成今日訓練 · 解鎖攻擊'}
             sub={claimed ? `DEALT ${result?.bossDamage ?? 0} DMG` : result ? 'DAILY ATTACK READY' : 'LOCKED · COMPLETE TRAINING'}
             disabled={!result || claimed}
-            onPress={() => { successFeedback(); claimBoss(); }}
+            onPress={() => { successFeedback(); releaseAttack(); }}
           />
         </View>
       )}
@@ -98,8 +94,8 @@ export default function Boss() {
         <View style={{ flex: 1, minHeight: 0, alignItems: 'center', justifyContent: 'center', position: 'relative', padding: 10 }}>
           <span className="sh-corner-label" style={{ left: 10, top: 8, color: BOSS_PINK }}>TARGET // {boss.code}</span>
           <span className="sh-corner-label sh-blink" style={{ right: 10, top: 8, color: defeated ? '#72F1C0' : BOSS_RED }}>{defeated ? '● CLEARED' : '● ENGAGED'}</span>
-          <View style={{ flexShrink: 1, minHeight: 0, alignItems: 'center', justifyContent: 'center' }}>
-            <BossSigil size={200} />
+          <View style={{ flexShrink: 1, minHeight: 0, width: '100%', alignItems: 'center', justifyContent: 'center' }}>
+            <BossVisual state={visualState} damage={result?.bossDamage ?? attack} attackKey={attackKey} />
           </View>
           <View style={{ alignItems: 'center', gap: 4, marginTop: 6 }}>
             <Text style={{ color: COLORS.text, fontSize: 24, fontWeight: 900, letterSpacing: 2, textAlign: 'center' }}>{boss.name}</Text>

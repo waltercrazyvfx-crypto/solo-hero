@@ -512,3 +512,84 @@ img { display: block; }
 .sh-hudbar > span { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 @media (max-height: 720px) { .sh-hide-short { display: none !important; } }
 @media (max-height: 720px) { .sh-hero-detail-quote { -webkit-line-clamp: 1 !important; } }
+
+
+/* ===== interaction pass: route signal, Boss reference frames, transfer ritual ===== */
+.sh-route-stage { position: relative; height: 100%; min-height: 0; isolation: isolate; animation: sh-route-in 620ms cubic-bezier(.16,.78,.22,1) both; }
+.sh-route-stage::after { content: ''; position: absolute; inset: 0; z-index: 25; pointer-events: none; opacity: 0; background: linear-gradient(90deg, transparent 0 12%, color-mix(in srgb, var(--sh-cyan) 20%, transparent) 12.2% 12.5%, transparent 12.8% 100%); animation: sh-route-signal 620ms ease-out both; mix-blend-mode: screen; }
+@keyframes sh-route-in { from { opacity: 0; transform: translate3d(0, 12px, 0) scale(.992); filter: brightness(.7) saturate(.7); } 55% { opacity: 1; transform: translate3d(0, -2px, 0) scale(1.002); filter: brightness(1.18) saturate(1.08); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes sh-route-signal { 0% { opacity: 0; transform: translateX(-100%); } 20% { opacity: .7; } 100% { opacity: 0; transform: translateX(100%); } }
+
+.sh-page button:not(:disabled), .sh-page [role="button"]:not([aria-disabled="true"]), .sh-page a[href] { transition: filter .2s ease, box-shadow .2s ease, border-color .2s ease, background-color .2s ease; }
+.sh-page button:not(:disabled):hover, .sh-page [role="button"]:not([aria-disabled="true"]):hover, .sh-page a[href]:hover { filter: brightness(1.12); }
+.sh-page button:not(:disabled):focus-visible, .sh-page [role="button"]:not([aria-disabled="true"]):focus-visible, .sh-page a[href]:focus-visible { outline: 1px solid currentColor; outline-offset: 3px; box-shadow: 0 0 0 3px color-mix(in srgb, currentColor 18%, transparent), 0 0 18px color-mix(in srgb, currentColor 28%, transparent); }
+.sh-page [role="button"]:not([aria-disabled="true"]):active { filter: brightness(1.25) saturate(1.18); }
+.sh-dock::after { content: 'INPUT / HAPTIC / VISUAL'; position: absolute; right: 14px; bottom: 3px; color: rgba(122,245,255,.22); font: 700 7px/1 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: 1.4px; pointer-events: none; }
+
+/* Boss reference is a 2 x 2 contact sheet: top-left idle, top-right impact,
+   bottom-left shatter, bottom-right final combat frame. */
+.sh-boss-stage { position: relative; width: min(100%, 360px); aspect-ratio: 16 / 9; overflow: hidden; isolation: isolate; border: 1px solid rgba(255,157,173,.5); background: #080710; box-shadow: 0 0 0 1px rgba(255,106,117,.12), 0 0 42px rgba(132,72,255,.2), inset 0 0 28px rgba(255,106,117,.16); clip-path: polygon(16px 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%, 0 16px); }
+.sh-boss-stage::before { content: ''; position: absolute; inset: 7px; z-index: 4; border: 1px solid rgba(255,157,173,.24); clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px); pointer-events: none; }
+.sh-boss-stage::after { content: ''; position: absolute; inset: 0; z-index: 3; pointer-events: none; background: linear-gradient(125deg, transparent 22%, rgba(255,255,255,.08) 23%, transparent 24% 58%, rgba(196,125,255,.12) 59%, transparent 61%), radial-gradient(circle at 50% 48%, transparent 18%, rgba(11,6,30,.42) 100%); mix-blend-mode: screen; }
+.sh-boss-art { position: absolute; inset: 0; z-index: 1; background-repeat: no-repeat; background-size: 200% 200%; background-position: 0 0; filter: saturate(.92) contrast(1.08) brightness(.82); transform: scale(1.035); animation: sh-boss-idle 4.8s ease-in-out infinite; transition: background-position .42s cubic-bezier(.2,.8,.2,1), filter .42s ease, transform .42s ease; }
+.sh-boss-state-impact .sh-boss-art { background-position: 100% 0; filter: saturate(1.32) contrast(1.22) brightness(1.16); transform: scale(1.08); animation: sh-boss-impact 1.1s cubic-bezier(.2,.8,.2,1) both; }
+.sh-boss-state-shatter .sh-boss-art { background-position: 0 100%; filter: saturate(.72) contrast(1.14) brightness(.66); transform: scale(1.02); animation: sh-boss-shatter 1.2s ease-out both; }
+@keyframes sh-boss-idle { 0%, 100% { transform: scale(1.035) translate3d(0,0,0); } 50% { transform: scale(1.055) translate3d(0,-3px,0); } }
+@keyframes sh-boss-impact { 0% { transform: scale(1.02); filter: saturate(1) brightness(.8); } 18% { transform: scale(1.12) translateX(-5px); filter: saturate(1.8) brightness(1.5); } 28% { transform: scale(1.04) translateX(5px); } 45% { transform: scale(1.1) translateX(-2px); } 100% { transform: scale(1.08); } }
+@keyframes sh-boss-shatter { from { transform: scale(1.16); opacity: .35; } to { transform: scale(1.02); opacity: 1; } }
+.sh-boss-scan { position: absolute; inset: 0; z-index: 5; pointer-events: none; opacity: .55; background: repeating-linear-gradient(180deg, transparent 0 3px, rgba(255,190,255,.13) 3px 4px); mix-blend-mode: screen; animation: sh-boss-scan 2.8s linear infinite; }
+@keyframes sh-boss-scan { from { background-position: 0 0; } to { background-position: 0 48px; } }
+.sh-boss-orbit { position: absolute; z-index: 2; left: 50%; top: 50%; width: 68%; height: 34%; border: 1px solid rgba(207,158,255,.34); border-radius: 50%; pointer-events: none; mix-blend-mode: screen; }
+.sh-boss-orbit-a { transform: translate(-50%, -50%) rotate(-18deg); animation: sh-boss-orbit-a 7s linear infinite; }
+.sh-boss-orbit-b { transform: translate(-50%, -50%) rotate(64deg) scale(.82); border-color: rgba(255,157,173,.3); animation: sh-boss-orbit-b 9s linear infinite reverse; }
+@keyframes sh-boss-orbit-a { to { transform: translate(-50%, -50%) rotate(342deg); } }
+@keyframes sh-boss-orbit-b { to { transform: translate(-50%, -50%) rotate(-296deg) scale(.82); } }
+.sh-boss-crosshair { position: absolute; z-index: 6; left: 50%; top: 50%; width: 38px; height: 38px; transform: translate(-50%, -50%); opacity: .58; pointer-events: none; }
+.sh-boss-crosshair i { position: absolute; background: #ffb7c5; box-shadow: 0 0 8px #ff6a75; }
+.sh-boss-crosshair i:nth-child(1) { width: 1px; height: 100%; left: 50%; }
+.sh-boss-crosshair i:nth-child(2) { width: 100%; height: 1px; top: 50%; }
+.sh-boss-readout { position: absolute; z-index: 7; left: 12px; bottom: 10px; color: rgba(255,210,220,.75); font: 700 8px/1 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: 1.6px; }
+.sh-boss-damage { position: absolute; z-index: 8; left: 50%; top: 38%; color: #fff; font: 900 20px/1 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: 1px; text-shadow: 0 0 4px #ff6a75, 0 0 20px #ff2e88; transform: translate(-50%, -50%); animation: sh-boss-damage 1.05s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes sh-boss-damage { from { opacity: 0; transform: translate(-50%, 15%) scale(.65); } 18% { opacity: 1; } to { opacity: 0; transform: translate(-50%, -115%) scale(1.08); } }
+.sh-boss-cleared-stamp { position: absolute; z-index: 8; right: 12px; bottom: 9px; color: #72f1c0; font: 900 9px/1 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: 1.6px; text-shadow: 0 0 12px rgba(114,241,192,.8); animation: sh-fade 520ms ease both; }
+
+.sh-transfer-shell { position: relative; overflow: hidden; isolation: isolate; background: radial-gradient(circle at 50% 42%, rgba(49,106,153,.2), transparent 30%), linear-gradient(180deg, #040810, #06060a 78%); }
+.sh-transfer-shell::before { content: ''; position: absolute; inset: 0; z-index: -1; background-image: linear-gradient(rgba(122,245,255,.08) 1px, transparent 1px), linear-gradient(90deg, rgba(122,245,255,.08) 1px, transparent 1px); background-size: 28px 28px; transform: perspective(460px) rotateX(62deg) scale(1.5); transform-origin: 50% 65%; opacity: .24; mask-image: linear-gradient(180deg, transparent 12%, #000 52%, transparent 100%); }
+.sh-transfer-noise { position: absolute; inset: 0; z-index: 0; pointer-events: none; opacity: .24; background: repeating-linear-gradient(0deg, transparent 0 2px, rgba(122,245,255,.12) 3px, transparent 4px); animation: sh-transfer-noise 150ms steps(2) infinite; }
+@keyframes sh-transfer-noise { 0% { transform: translate(0,0); } 50% { transform: translate(1px,-1px); } 100% { transform: translate(-1px,1px); } }
+.sh-transfer-topline { position: absolute; z-index: 3; top: max(18px, env(safe-area-inset-top)); left: 24px; right: 24px; display: flex; justify-content: space-between; color: rgba(122,245,255,.65); font: 700 8px/1 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: 2px; }
+.sh-transfer-topline b { color: rgba(255,182,39,.75); font-weight: 700; }
+.sh-transfer-corners { position: absolute; inset: 16px; z-index: 2; pointer-events: none; }
+.sh-transfer-corners i { position: absolute; width: 26px; height: 26px; border-color: rgba(122,245,255,.5); border-style: solid; }
+.sh-transfer-corners i:nth-child(1) { left: 0; top: 0; border-width: 1px 0 0 1px; }
+.sh-transfer-corners i:nth-child(2) { right: 0; top: 0; border-width: 1px 1px 0 0; }
+.sh-transfer-corners i:nth-child(3) { left: 0; bottom: 0; border-width: 0 0 1px 1px; }
+.sh-transfer-corners i:nth-child(4) { right: 0; bottom: 0; border-width: 0 1px 1px 0; }
+.sh-transfer-gate { z-index: 1; }
+.sh-transfer-gate::before { content: ''; position: absolute; inset: 15%; border: 1px solid rgba(122,245,255,.22); border-radius: 50%; transform: rotate(32deg) scaleX(.7); animation: sh-transfer-ring 3.2s ease-in-out infinite; }
+.sh-transfer-gate::after { content: ''; position: absolute; left: 4%; right: 4%; top: 50%; height: 1px; background: linear-gradient(90deg, transparent, rgba(122,245,255,.8), transparent); box-shadow: 0 0 16px #7af5ff; animation: sh-transfer-beam 2.6s ease-in-out infinite; }
+@keyframes sh-transfer-ring { 0%, 100% { opacity: .2; transform: rotate(32deg) scaleX(.7); } 50% { opacity: .8; transform: rotate(212deg) scaleX(1); } }
+@keyframes sh-transfer-beam { 0%, 100% { opacity: .25; transform: scaleX(.45); } 50% { opacity: 1; transform: scaleX(1); } }
+.sh-transfer-orbit { position: absolute; width: 225px; height: 86px; border: 1px solid rgba(255,182,39,.38); border-radius: 50%; transform: rotate(-34deg); animation: sh-transfer-orbit 4s linear infinite; }
+.sh-transfer-orbit.orbit-b { width: 180px; height: 280px; border-color: rgba(255,46,136,.28); transform: rotate(48deg); animation-duration: 5.6s; animation-direction: reverse; }
+@keyframes sh-transfer-orbit { to { transform: rotate(326deg); } }
+.sh-transfer-crosshair { position: absolute; inset: 30px; pointer-events: none; }
+.sh-transfer-crosshair i { position: absolute; background: rgba(255,182,39,.7); box-shadow: 0 0 8px rgba(255,182,39,.7); }
+.sh-transfer-crosshair i:nth-child(1), .sh-transfer-crosshair i:nth-child(2) { width: 1px; height: 14px; top: 0; }
+.sh-transfer-crosshair i:nth-child(1) { left: 0; } .sh-transfer-crosshair i:nth-child(2) { right: 0; }
+.sh-transfer-crosshair i:nth-child(3), .sh-transfer-crosshair i:nth-child(4) { width: 14px; height: 1px; left: 0; }
+.sh-transfer-crosshair i:nth-child(3) { top: 0; } .sh-transfer-crosshair i:nth-child(4) { bottom: 0; }
+.sh-transfer-status { position: absolute; z-index: 3; left: 24px; right: 24px; bottom: max(18px, env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 7px; color: rgba(122,245,255,.5); font: 700 7px/1 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: 1.4px; }
+.sh-transfer-status i { height: 1px; flex: 1; background: rgba(122,245,255,.25); }
+.sh-transfer-status b { color: #ffb627; font-weight: 800; animation: sh-pulse 1.2s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sh-route-stage, .sh-route-stage::after, .sh-boss-art, .sh-boss-scan, .sh-boss-orbit, .sh-transfer-noise, .sh-transfer-gate::before, .sh-transfer-gate::after, .sh-transfer-orbit, .sh-transfer-status b { animation: none !important; }
+  .sh-route-stage::after { opacity: 0; }
+  .sh-boss-damage, .sh-boss-cleared-stamp { animation: none !important; opacity: 1; }
+}
+@media (max-width: 380px) {
+  .sh-boss-stage { width: min(100%, 320px); }
+  .sh-transfer-status { gap: 4px; letter-spacing: .8px; }
+  .sh-dock::after { display: none; }
+}

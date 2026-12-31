@@ -104,7 +104,10 @@ export default function Profile() {
             <Text numberOfLines={1} style={{ color: COLORS.text, fontSize: 20, fontWeight: 900, letterSpacing: 1.5 }}>{hero.name}</Text>
             <Text style={{ color: theme.primary, fontSize: 9, fontFamily: mono, letterSpacing: 1.2 }}>{hero.code} · {hero.title}</Text>
             <Text numberOfLines={1} style={{ color: '#9a9aa8', fontSize: 10 }}>{hero.physique}</Text>
-            <View style={{ flexDirection: 'row', gap: 4, marginTop: 2 }}>{hero.traits.map((t) => <Tag key={t} label={t} />)}</View>
+            <View style={{ flexDirection: 'row', gap: 4, marginTop: 2, flexWrap: 'wrap' }}>
+              {hero.traits.map((t) => <Tag key={t} label={t} />)}
+              <Tag label={`PRESENTATION · ${genderLabel[userProfile.gender]}`} active />
+            </View>
           </View>
         </View>
       </CutPanel>

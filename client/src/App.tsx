@@ -99,20 +99,22 @@ function Router() {
 
   return (
     <>
-      <Suspense fallback={<BootScreen />}>
-        <Switch>
-          <Route path="/">
-            {state.onboarded ? <Home /> : <Onboarding />}
-          </Route>
-          <Route path="/ceremony" component={Ceremony} />
-          <Route path="/training">{gated(<Training />)}</Route>
-          <Route path="/boss">{gated(<Boss />)}</Route>
-          <Route path="/team">{gated(<Team />)}</Route>
-          <Route path="/profile">{gated(<Profile />)}</Route>
-          <Route path="/tutorial/:id" component={Tutorial} />
-          <Route component={Home} />
-        </Switch>
-      </Suspense>
+      <div className="sh-route-stage" key={location} data-route={location}>
+        <Suspense fallback={<BootScreen />}>
+          <Switch>
+            <Route path="/">
+              {state.onboarded ? <Home /> : <Onboarding />}
+            </Route>
+            <Route path="/ceremony" component={Ceremony} />
+            <Route path="/training">{gated(<Training />)}</Route>
+            <Route path="/boss">{gated(<Boss />)}</Route>
+            <Route path="/team">{gated(<Team />)}</Route>
+            <Route path="/profile">{gated(<Profile />)}</Route>
+            <Route path="/tutorial/:id" component={Tutorial} />
+            <Route component={Home} />
+          </Switch>
+        </Suspense>
+      </div>
       {state.onboarded && TAB_ROUTES.includes(location) && <TabBar />}
       <FailureOverlay />
     </>

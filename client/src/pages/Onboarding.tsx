@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useLocation } from 'wouter';
 import { Check } from 'lucide-react';
-import { CutPanel, FadeIn, GhostButton, HudBack, HudBar, PageShell, Panel, PrimaryButton, ProgressBar, ScanOverlay, SegControl, Spinning, Tag, TitleBand, tapFeedback, useTheme } from '@/game/ui';
+import { CutPanel, FadeIn, GhostButton, HudBack, HudBar, PageShell, Panel, PrimaryButton, ProgressBar, ScanOverlay, SegControl, Spinning, Tag, TitleBand, tapFeedback, useReducedMotion, useTheme } from '@/game/ui';
 import { Image, LinearGradient, Pressable, ScrollView, Text, TextInput, View, type StyleInput } from '@/game/primitives';
 import { Circle, Svg } from '@/game/svg';
 import { SAFETY_RULES } from '@shared/game/exercises';
@@ -67,17 +67,21 @@ function BodyScan({ profile }: { profile: PlayerProfile }) {
 }
 
 function TransferAnimation({ onDone }: { onDone: () => void }) {
+  const reducedMotion = useReducedMotion();
   useEffect(() => {
-    const timeout = window.setTimeout(onDone, 2600);
+    const timeout = window.setTimeout(onDone, reducedMotion ? 1400 : 4200);
     return () => window.clearTimeout(timeout);
-  }, [onDone]);
+  }, [onDone, reducedMotion]);
   return (
-    <View style={styles.transfer}>
+    <View style={styles.transfer} className="sh-transfer-shell">
+      <div className="sh-transfer-noise" aria-hidden="true" />
+      <div className="sh-transfer-corners" aria-hidden="true"><i /><i /><i /><i /></div>
+      <div className="sh-transfer-topline"><span>REINCARNATION PROTOCOL</span><b>SYNC // 04</b></div>
       <View style={styles.transferTitle}>
         <Text style={styles.transferKicker}>REINCARNATION PROTOCOL</Text>
         <Text style={styles.transferHeading}>轉生座標計算中</Text>
       </View>
-      <View style={styles.gate}>
+      <View style={styles.gate} className="sh-transfer-gate">
         <Spinning duration={12000} style={{ position: 'absolute' }}>
           <Svg width="300" height="300" viewBox="0 0 300 300">
             <Circle cx="150" cy="150" r="142" fill="none" stroke="#72E6FF" strokeOpacity=".28" strokeDasharray="20 40" strokeWidth="1" />
@@ -85,15 +89,19 @@ function TransferAnimation({ onDone }: { onDone: () => void }) {
             <Circle cx="150" cy="150" r="84" fill="none" stroke="#72E6FF" strokeOpacity=".15" />
           </Svg>
         </Spinning>
+        <div className="sh-transfer-orbit orbit-a" />
+        <div className="sh-transfer-orbit orbit-b" />
         <div className="sh-pulse" style={{ position: 'absolute', width: 170, height: 170, borderRadius: 85, backgroundColor: '#72E6FF22', pointerEvents: 'none' }} />
         <Image source={SIGIL_URL} style={{ width: 210, height: 210, position: 'relative' }} contentFit="contain" />
         <div style={{ position: 'absolute', width: 230, height: 1, backgroundColor: '#72E6FF', opacity: 0.5, bottom: 32 }} />
+        <div className="sh-transfer-crosshair" aria-hidden="true"><i /><i /><i /><i /></div>
       </View>
       <View style={{ alignItems: 'center', gap: 14 }}>
         <Text style={styles.transferLine}>{'>'} 你的身體，就是通往新世界的鑰匙。</Text>
         <Text style={styles.transferCode}>SELF. STRENGTH. POSSIBILITY.</Text>
         <View style={{ width: 260 }}><FadeIn><ProgressBar value={1} /></FadeIn></View>
       </View>
+      <div className="sh-transfer-status" aria-hidden="true"><span>BODY</span><i /><span>FOCUS</span><i /><span>OATH</span><i /><b>READY</b></div>
     </View>
   );
 }

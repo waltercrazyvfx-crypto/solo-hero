@@ -10,6 +10,7 @@ const out = process.env.STANDALONE_OUT || path.join(root, "solohero-standalone.h
 
 const mime = { ".webp": "image/webp", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".svg": "image/svg+xml" };
 const dataUri = (file) => `data:${mime[path.extname(file)]};base64,${fs.readFileSync(path.join(assetsDir, file)).toString("base64")}`;
+const publicDataUri = (file) => `data:${mime[path.extname(file)]};base64,${fs.readFileSync(path.join(root, "client", "public", file)).toString("base64")}`;
 
 let html = fs.readFileSync(path.join(dist, "index.html"), "utf8");
 const js = fs.readFileSync(path.join(dist, "app.js"), "utf8").replace(/<\/script/gi, "<\\/script");
@@ -33,6 +34,13 @@ for (const name of storageRefs) {
   if (!fs.existsSync(path.join(assetsDir, name))) throw new Error(`Missing asset ${name}`);
   html = html.split(`/manus-storage/public/${name}`).join(dataUri(name));
   html = html.split(`}/${name}`).join(`}${dataUri(name)}`);
+}
+for (const match of html.matchAll(/\/images\/([A-Za-z0-9_.-]+\.(?:webp|png|jpe?g|svg))/g)) {
+  const ref = match[0];
+  const file = match[1];
+  const source = path.join(root, "client", "public", "images", file);
+  if (!fs.existsSync(source)) throw new Error(`Missing public asset ${file}`);
+  html = html.split(ref).join(publicDataUri(`images/${file}`));
 }
 const left = html.match(/\/manus-storage\/(?!public[`"'\s,;)])[^"' )`]+/g);
 if (left) throw new Error(`Unresolved storage refs: ${[...new Set(left)].slice(0, 5).join(", ")}`);

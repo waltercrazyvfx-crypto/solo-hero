@@ -53,6 +53,8 @@ describe('game screens render on the web', () => {
     const html = render(createElement(Boss), onboarded);
     expect(html).toContain('英雄進化');
     expect(html).toContain('BOSS HP');
+    expect(html).toContain('boss-reference.jpeg');
+    expect(html).toContain('data-state="idle"');
   });
 
   it('renders the ceremony hold-to-seal ring and hero oath', () => {
@@ -66,6 +68,7 @@ describe('game screens render on the web', () => {
     expect(terminal).toContain('PLAYER TERMINAL');
     expect(terminal).toContain('英雄終端');
     expect(terminal).toContain('saitama_4ca7b862.webp');
+    expect(terminal).toContain('PRESENTATION · 暫不透露');
     const codex = renderToString(
       createElement(Router, {
         ssrPath: '/tutorial/pushup',
