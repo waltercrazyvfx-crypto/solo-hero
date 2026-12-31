@@ -20,9 +20,13 @@ const Tutorial = lazy(() => import('./pages/Tutorial'));
 
 const TAB_ROUTES = ['/', '/training', '/boss', '/team'];
 
-// When the single-file build is opened straight from disk (file://), the browser
-// blocks history.pushState from changing the path, so fall back to hash routing.
-const useAppLocation = typeof window !== 'undefined' && window.location.protocol === 'file:' ? useHashLocation : useBrowserLocation;
+// The single-file build uses hash routing both from disk and from /standalone.html.
+// This keeps its navigation inside the one HTML document instead of asking the
+// server for /team, /boss, etc. and accidentally loading the normal app shell.
+const useAppLocation = typeof window !== 'undefined' &&
+  (window.location.protocol === 'file:' || window.location.pathname.endsWith('/standalone.html') || window.location.pathname.endsWith('/solohero-standalone.html'))
+  ? useHashLocation
+  : useBrowserLocation;
 
 const TITLES: Record<string, string> = {
   '/': '獨自成英雄 · 主基地',

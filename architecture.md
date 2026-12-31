@@ -5,6 +5,8 @@ React 19 + Vite + TypeScript 前端；wouter 路由；tRPC 11 + Express 後端�
 
 `client/src/game/primitives.tsx` 提供與 React Native 同名的 View/Text/Pressable/ScrollView/TextInput/Image/LinearGradient，讓原有手機介面一比一轉成 HTML/CSS；`client/src/game/ui.tsx` 為遊戲元件庫（PageShell、Panel、PrimaryButton、RingProgress、FadeIn、Spinning、Tag 等）。`client/src/game/player-provider.tsx` 管理狀態與跨日重置；`failure-overlay.tsx` 呈現紅光契約中斷警告。圖示改用 lucide-react，SVG 由 `client/src/game/svg.tsx` 輸出。圖片以 `/manus-storage/public/...` 引用；項目標誌為 `assets/images/icon.png`。
 
+Express 先掛載 `/api/health`、平台設定、OAuth 及 `/api/trpc`；其後的 `/api/*` 未命中請求固定回 JSON 404，禁止 SPA fallback 將 HTML 當成 API 回應。`/standalone.html`（亦支援 `/solohero-standalone.html`）提供已內嵌圖片的單檔版本作 HTTP 預覽；檔案下載後可用 `file://` 開啟，兩種模式均使用 hash routing，隊伍 API 只在有伺服器的預覽／部署環境可用。
+
 ## 路由
 `/` 啟動分流（未締約顯示引導，否則主基地）；`/ceremony` 全螢幕契約儀式；`/training` 今日訓練契約；`/boss` 每月 BOSS 與 SP 升級；`/team` 隊伍與邀請碼；`/profile` 英雄終端；`/tutorial/:id` 動作圖鑑。主基地／訓練／BOSS／隊伍顯示底部切角 HUD；其他頁面需已締約才可進入。
 

@@ -71,6 +71,11 @@ const trpcClient = trpc.createClient({
         return globalThis.fetch(input, {
           ...(init ?? {}),
           credentials: "include",
+        }).then(async response => {
+          const contentType = response.headers.get("content-type") ?? "";
+          if (contentType.toLowerCase().includes("json")) return response;
+          const preview = (await response.clone().text()).replace(/\s+/g, " ").slice(0, 120);
+          throw new Error(`API 回傳非 JSON（HTTP ${response.status}）：${preview}`);
         });
       },
     }),
